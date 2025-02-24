@@ -30,7 +30,7 @@ public class ClientRunnable implements Runnable {
 
                 // Dispatcher : traiter différents types de requêtes
                 if (receivedMessage.startsWith("LOGIN")) {
-                    logger.info("LOGIN_OK");
+                    writer.println("LOGIN_OK");
                 } else if (receivedMessage.startsWith("UPLOAD")) {
 //                    logger.info("UPLOAD_OK");
                     writer.println("UPLOAD_OK");
