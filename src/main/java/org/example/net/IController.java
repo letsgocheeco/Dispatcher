@@ -1,6 +1,6 @@
-package com.swilabus.simplenet.net;
+package org.helmo.net;
 
-import com.swilabus.simplenet.thread.ClientRunnable;
+import org.helmo.thread.ClientRunnable;
 
 public interface IController {
     void newMessageEvent(String message, ClientRunnable me);
