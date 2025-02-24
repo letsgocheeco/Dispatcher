@@ -13,7 +13,7 @@ import java.util.concurrent.ExecutorService;
 
 public class Program {
 
-    public static final int DEFAULT_PORT = 32000;
+    public static final int DEFAULT_PORT = 32001;
     private static final Logger logger = LogManager.getLogger(Program.class);
 
     public static void main(String[] args) {
