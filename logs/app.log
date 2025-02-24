@@ -1,0 +1,7 @@
+2025-02-24 10:53:18 [pool-2-thread-1] INFO  ClientRunnable - Message reçu du client : REGISTER dave test
+2025-02-24 10:53:38 [pool-2-thread-1] INFO  ClientRunnable - Message reçu du client : LOGIN dave test
+2025-02-24 10:53:38 [pool-2-thread-1] INFO  ClientRunnable - LOGIN_OK
+2025-02-24 10:55:23 [pool-2-thread-1] ERROR ClientRunnable - ********Erreur de connexion avec le client*******
+2025-02-24 10:56:05 [pool-2-thread-2] INFO  ClientRunnable - Message reçu du client : REGISTER dave test
+2025-02-24 10:56:13 [pool-2-thread-2] INFO  ClientRunnable - Message reçu du client : LOGIN dave test
+2025-02-24 10:56:13 [pool-2-thread-2] INFO  ClientRunnable - LOGIN_OK
