@@ -26,9 +26,7 @@ public class ClientRunnable implements Runnable {
             while(isConnected) {
                 String line = readLine(fromClient);
                 System.out.printf("Received line : %s\n", line==null?"":line);
-                if(line!=null) {
-                    controller.newMessageEvent(line, this);
-                } else isConnected = false;
+
             }
         } catch(IOException ex) {
             ex.printStackTrace();
