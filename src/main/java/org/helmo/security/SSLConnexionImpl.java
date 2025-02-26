@@ -12,7 +12,7 @@ public class SSLConnexionImpl implements SSLConnexion {
     private final int port;
     private SSLServerSocket serverSocket;
 
-    private static final String FORMAT_PKCS12 = "PKCS12";
+    private static final String FORMAT_PKCS12 = "JKS";
     private static final String TLS_PROTOCOL = "TLS";
     private static final String ALGO_SUNX509 = "SunX509";
     private static final String PATH_FILE_CERTIFICATE = "src/main/resources/labs25.swi.ovh.p12";
@@ -48,7 +48,7 @@ public class SSLConnexionImpl implements SSLConnexion {
          this.serverSocket = (SSLServerSocket) ssf.createServerSocket(port);
 
         // Exiger que le client présente un certificat
-         this.serverSocket.setNeedClientAuth(false);
+         this.serverSocket.setNeedClientAuth(true);
          logger.info("Serveur TLS démarré sur le port " + this.port);
         return this.serverSocket;
     }

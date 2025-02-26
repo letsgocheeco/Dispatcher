@@ -35,7 +35,7 @@ public class Program {
             ExecutorService pool = server.getPool();
 
             while (true) {
-                Socket clientSocket = (Socket) serverSocket.accept();
+                SSLSocket clientSocket = (SSLSocket) serverSocket.accept();
                 System.out.println("Client connecté : " + clientSocket.getInetAddress());
 
 //                try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()))) {
