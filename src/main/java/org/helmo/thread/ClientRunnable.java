@@ -12,8 +12,8 @@ public class ClientRunnable implements Runnable {
     private boolean isConnected;
     private static final Logger logger = LogManager.getLogger(ClientRunnable.class);
 
-    public ClientRunnable(Socket socket) {
-        this.socket = socket;
+    public ClientRunnable(Socket  givenSocket) {
+        this.socket = givenSocket;
         isConnected = false;
     }
 
