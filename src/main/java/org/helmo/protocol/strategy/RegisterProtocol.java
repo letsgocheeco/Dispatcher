@@ -12,14 +12,10 @@ public class RegisterProtocol extends ProtocolStrategy {
 
     @Override
     public void handleRequest() {
-        System.out.println("Processing REGISTER request...");
-
         String username = this.getGroup(1); // 1er groupe = Nom d'utilisateur
         String password = this.getGroup(2); // 2e groupe = Mot de passe
 
-        // Simuler l'enregistrement de l'utilisateur
-        System.out.println("User registered: " + username);
-        System.out.println("Password: " + password);
+        //todo save username and password in json file
     }
 
     @Override
