@@ -12,6 +12,11 @@
 test-splits/
 /gradle/verification-keyring.gpg
 
+# Log
+#-------
+/logs/app.log
+
+
 # Kotlin
 # ------
 .kotlin
