@@ -1,8 +1,9 @@
 package org.helmo.security;
 
 import javax.net.ssl.SSLServerSocket;
+import java.io.Closeable;
 
-public interface SSLConnexion {
+public interface SSLConnexion extends Closeable {
 
     /***
      * Retourne une instance d'un serveur SSL, afin de mettre en place
@@ -12,9 +13,9 @@ public interface SSLConnexion {
      */
     SSLServerSocket getSSLServerSocket() throws Exception;
 
-    /***
-     * Libère la ressource utilisé par le serveur SSL
-     * @throws Exception Génère une exception si jamais le processus échoue
-     */
-    void closeSSLServerSocket() throws Exception;
+//    /***
+//     * Libère la ressource utilisé par le serveur SSL
+//     * @throws Exception Génère une exception si jamais le processus échoue
+//     */
+//    void closeSSLServerSocket() throws Exception;
 }

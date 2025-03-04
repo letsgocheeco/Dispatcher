@@ -38,14 +38,14 @@ public class Program {
         Runtime.getRuntime().addShutdownHook(new Thread(Program::deleteFiles));
 
 //        System.setProperty("javax.net.debug", "ssl,handshake");
-//        SSLConnexion sslConnexion = new SSLConnexionImpl(DEFAULT_PORT);
-        try (ServerSocket serverSocket = new ServerSocket(config.unicastPort())) {
+        try (   SSLConnexion sslConnexion = new SSLConnexionImpl(config.unicastPort());
+                SSLServerSocket sslServerSocket = sslConnexion.getSSLServerSocket()) {
             System.out.println("Serveur en attente de connexions...");
             Server server = new Server();
             ExecutorService pool = server.getPool();
 
             while (true) {
-                Socket clientSocket = (Socket) serverSocket.accept();
+                SSLSocket clientSocket = (SSLSocket) sslServerSocket.accept();
                 System.out.println("Client connecté : " + clientSocket.getInetAddress());
 
 //                try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()))) {

@@ -5,6 +5,7 @@ import org.apache.logging.log4j.Logger;
 
 import javax.net.ssl.*;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.security.KeyStore;
 
 public class SSLConnexionImpl implements SSLConnexion {
@@ -48,13 +49,18 @@ public class SSLConnexionImpl implements SSLConnexion {
          this.serverSocket = (SSLServerSocket) ssf.createServerSocket(port);
 
         // Exiger que le client présente un certificat
-         this.serverSocket.setNeedClientAuth(true);
+         this.serverSocket.setNeedClientAuth(false);
          logger.info("Serveur TLS démarré sur le port " + this.port);
         return this.serverSocket;
     }
 
+//    @Override
+//    public void closeSSLServerSocket() throws Exception {
+//        this.serverSocket.close();
+//    }
+
     @Override
-    public void closeSSLServerSocket() throws Exception {
+    public void close() throws IOException {
         this.serverSocket.close();
     }
 }

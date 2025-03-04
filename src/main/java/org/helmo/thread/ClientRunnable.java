@@ -8,8 +8,8 @@ import org.helmo.config.User;
 import org.helmo.security.AESUtils;
 import org.helmo.security.SecurityUtils;
 
+import javax.net.ssl.SSLSocket;
 import java.io.*;
-import java.net.Socket;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -18,13 +18,14 @@ import java.util.regex.Pattern;
 
 public class ClientRunnable implements Runnable {
 
-    private final Socket socket;
+    private final SSLSocket socket;
     private final Config config;
     private boolean isConnected;
     private static final Logger logger = LogManager.getLogger(ClientRunnable.class);
     private final ObjectMapper mapper;
+    private User currentUser;
 
-    public ClientRunnable(Socket  givenSocket, Config givenConfig) {
+    public ClientRunnable(SSLSocket givenSocket, Config givenConfig) {
         this.socket = givenSocket;
         this.config = givenConfig;
         isConnected = false;
@@ -35,7 +36,8 @@ public class ClientRunnable implements Runnable {
     public void run() {
         try(
                 BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                PrintWriter writer = new PrintWriter(socket.getOutputStream(), true)
+                PrintWriter writer = new PrintWriter(socket.getOutputStream(), true);
+                InputStream inputStream = socket.getInputStream()
         ) {
             isConnected = true;
             while(isConnected) {
@@ -50,10 +52,17 @@ public class ClientRunnable implements Runnable {
                         writer.println("LOGIN_ERROR");
                     }
                 } else if (receivedMessage.startsWith("REGISTER")) {
-                    registerRequest(receivedMessage);
-                    writer.println("LOGIN_OK");
+                    if(registerRequest(receivedMessage)) {
+                        writer.println("LOGIN_OK");
+                    }else{
+                        writer.println("LOGIN_ERROR");
+                    }
                 } else if (receivedMessage.startsWith("UPLOAD")) {
-                    writer.println("UPLOAD_OK");
+                    if(uploadRequest(receivedMessage, inputStream)) {
+                        writer.println("UPLOAD_OK");
+                    }else{
+                        writer.println("UPLOAD_ERROR");
+                    }
                 } else {
                     writer.println("ERROR");
                 }
@@ -66,27 +75,25 @@ public class ClientRunnable implements Runnable {
     /**
      * Ceci est juste temporaire afin de tester l'authentification
      */
-    private void registerRequest(String message){
+    private boolean registerRequest(String message){
         Pattern pattern = Pattern.compile("^REGISTER\\s+(\\S+)\\s+(\\S+)$");
         Matcher matcher = pattern.matcher(message);
-
         if (matcher.find()) {
             String username = matcher.group(1);
             String password = matcher.group(2);
+            Optional<User> findUser = getUser(username);
             try {
-                String hash = SecurityUtils.hashPassword(password);
-                String aes = AESUtils.generateAESKey();
-                User user = new User(username, hash, aes, new ArrayList<>());
-                config.users().add(user);
-                // Sauvegarder les modifications dans le fichier
-                mapper.writerWithDefaultPrettyPrinter().writeValue(new File("src/main/resources/config.json"), config);
-                logger.info("Nouvel utilisateur ajouté");
+                if(findUser.isEmpty()) {
+                    createUser(password, username);
+                    return true;
+                }
             } catch (NoSuchAlgorithmException e) {
                 logger.error("Erreur de génération du AES", e);
             } catch (IOException e) {
                 logger.error("Problème de mise à jour du fichier config.json", e);
             }
         }
+        return false;
     }
 
     /**
@@ -95,17 +102,67 @@ public class ClientRunnable implements Runnable {
     private boolean loginRequest(String message){
         Pattern pattern = Pattern.compile("^LOGIN\\s+(\\S+)\\s+(\\S+)$");
         Matcher matcher = pattern.matcher(message);
-        boolean isMatching = false;
         if (matcher.find()) {
             String username = matcher.group(1);
             String password = matcher.group(2);
-            var allUsers = config.users();
-            Optional<User> findUser = allUsers.stream().filter(user -> user.login().equals(username))
-                    .findFirst();
-            if (findUser.isPresent()) {
-                return SecurityUtils.checkPassword(password, findUser.get().hashpass());
+            Optional<User> findUser = getUser(username);
+            if (findUser.isPresent() && SecurityUtils.checkPassword(password, findUser.get().hashpass())) {
+                currentUser = findUser.get();
+                return true;
             }
         }
-        return isMatching;
+        return false;
+    }
+
+    /**
+     * Ceci est juste temporaire afin de tester l'upload des fichiers
+     */
+    private boolean uploadRequest(String message, InputStream inputStream){
+        Pattern pattern = Pattern.compile("^UPLOAD\\s+(\\S+)\\s+(\\S+)$");
+        Matcher matcher = pattern.matcher(message);
+        if (matcher.find()) {
+            String fileName = matcher.group(1);
+            try (FileOutputStream fileOutputStream = new FileOutputStream(System.getProperty("user.home") + "/tmp_files")) {
+//                byte[] buffer = new byte[8000];
+//                int bytesRead;
+//                while ((bytesRead = inputStream.read(buffer)) != -1) {
+//                    fileOutputStream.write(buffer, 0, bytesRead);
+//                }
+//                currentUser.files().add(fileName);
+//                saveUser();
+                return false;
+            } catch (FileNotFoundException e) {
+                logger.error("File not found in workingFolderPath", e);
+            } catch (IOException e) {
+                logger.error("Problème d'accès au workingFolderPath", e);
+            }
+        }
+        return false;
+    }
+
+
+    /**
+     * Crée un nouvel utilisateur courant
+     */
+    private void createUser(String password, String username) throws NoSuchAlgorithmException, IOException {
+        String hash = SecurityUtils.hashPassword(password);
+        String aes = AESUtils.generateAESKey();
+        currentUser = new User(username, hash, aes, new ArrayList<>());
+        saveUser();
+        logger.info("Nouvel utilisateur ajouté");
+    }
+
+    /**
+     * Sauvegarder les modifications dans le fichier
+     */
+    private void saveUser() throws IOException{
+        config.users().add(currentUser);
+        mapper.writerWithDefaultPrettyPrinter().writeValue(new File("src/main/resources/config.json"), config);
+    }
+
+    private Optional<User> getUser(String username) {
+        var allUsers = config.users();
+        return allUsers.stream().filter(user -> user.login().equals(username))
+                .findFirst();
     }
 }
