@@ -7,6 +7,7 @@ import org.helmo.config.Config;
 import org.helmo.config.User;
 import org.helmo.security.AESUtils;
 import org.helmo.security.SecurityUtils;
+import org.helmo.service.FileReceiver;
 
 import javax.net.ssl.SSLSocket;
 import java.io.*;
@@ -63,7 +64,12 @@ public class ClientRunnable implements Runnable {
                     }else{
                         writer.println("UPLOAD_ERROR");
                     }
-                } else {
+                } else if (receivedMessage.startsWith("CATALOGUE")){
+                    var usersFiles = currentUser.files();
+                    for (var file : usersFiles) {
+                        writer.println(file);
+                    }
+                }else {
                     writer.println("ERROR");
                 }
             }
@@ -122,20 +128,16 @@ public class ClientRunnable implements Runnable {
         Matcher matcher = pattern.matcher(message);
         if (matcher.find()) {
             String fileName = matcher.group(1);
-            try (FileOutputStream fileOutputStream = new FileOutputStream(System.getProperty("user.home") + "/tmp_files")) {
-//                byte[] buffer = new byte[8000];
-//                int bytesRead;
-//                while ((bytesRead = inputStream.read(buffer)) != -1) {
-//                    fileOutputStream.write(buffer, 0, bytesRead);
-//                }
-//                currentUser.files().add(fileName);
-//                saveUser();
+            long size = Long.parseLong(matcher.group(2));
+            FileReceiver fileReceiver = new FileReceiver(config.workingFolderPath());
+            if(fileReceiver.receiveFile(inputStream, fileName, size)){
+                currentUser.files().add(fileName);
+                saveUser();
+                return true;
+            }else {
                 return false;
-            } catch (FileNotFoundException e) {
-                logger.error("File not found in workingFolderPath", e);
-            } catch (IOException e) {
-                logger.error("Problème d'accès au workingFolderPath", e);
             }
+//            return fileReceiver.receiveFile(inputStream, fileName, size);
         }
         return false;
     }
@@ -155,9 +157,13 @@ public class ClientRunnable implements Runnable {
     /**
      * Sauvegarder les modifications dans le fichier
      */
-    private void saveUser() throws IOException{
-        config.users().add(currentUser);
-        mapper.writerWithDefaultPrettyPrinter().writeValue(new File("src/main/resources/config.json"), config);
+    private void saveUser(){
+        try {
+            config.users().add(currentUser);
+            mapper.writerWithDefaultPrettyPrinter().writeValue(new File("src/main/resources/config.json"), config);
+        } catch (IOException e) {
+            logger.error("Erreur d'enregistrement des informations dans le fichier config.json", e);
+        }
     }
 
     private Optional<User> getUser(String username) {
