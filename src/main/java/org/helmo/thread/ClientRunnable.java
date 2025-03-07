@@ -2,14 +2,13 @@ package org.helmo.thread;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.helmo.protocol.ProtocolSender;
 import org.helmo.protocol.Protocols;
 import org.helmo.service.ClientService;
 
 import javax.net.ssl.SSLSocket;
 import java.io.*;
 
-public class ClientRunnable implements Runnable, ProtocolSender {
+public class ClientRunnable implements Runnable {
 
     private static final Logger logger = LogManager.getLogger(ClientRunnable.class);
 
@@ -70,7 +69,6 @@ public class ClientRunnable implements Runnable, ProtocolSender {
         this.username = username;
     }
 
-    @Override
     public void sendProtocol(String protocol) {
         printWriter.println(protocol);
     }

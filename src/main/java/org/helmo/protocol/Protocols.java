@@ -2,8 +2,13 @@ package org.helmo.protocol;
 
 import org.helmo.protocol.strategy.BaseProtocol;
 import org.helmo.protocol.strategy.client.*;
+import org.helmo.protocol.strategy.container.*;
+import org.helmo.protocol.strategy.udp.AliveProtocol;
+import org.helmo.protocol.strategy.udp.UdpProtocol;
 import org.helmo.service.ServiceProvider;
 import org.helmo.thread.ClientRunnable;
+import org.helmo.thread.ContainerRunnable;
+import org.helmo.thread.UdpListenerRunnable;
 
 import java.util.List;
 import java.util.Map;
@@ -20,19 +25,30 @@ public class Protocols {
     private static final String ER_NOMUTILISATEUR = "(" + ER_LETTRE_CHIFFRE + "{5,20})"; // nomutilisateur = 5*20lettre_chiffre
     private static final String ER_MOTPASSE = "(" + ER_CARPASS + "{5,50})"; // motpasse = 5*50carpass
     private static final String ER_NOMFICHIER = "(" + ER_CARPASS + "{1,20})"; // nomfichier = 1*20carpass
-    private static final String ER_DOMAINE = "(" + ER_LETTRE_CHIFFRE + "|\\.){5,20}"; // domaine = 5*20 (lettre_chiffre | ".")
+    private static final String ER_DOMAINE = "([A-Za-z0-9\\.]{5,20})"; // domaine = 5*20 lettre ou chiffre ou point
     private static final String ER_PORT = "(" + ER_CHIFFRE + "{1,5})"; // port = 1*5chiffre (1-65535)
     private static final String ER_TAILLE = "(" + ER_CHIFFRE + "{1,10})"; // taille = 1*10chiffre
     private static final String ER_HASH_NOMFICHIER = "(" + ER_LETTRE_CHIFFRE + "{50,200})"; // hash_nomfichier = 50*200lettre_chiffre
     private static final String ER_HASH_CONTENUFICHIER = "(" + ER_LETTRE_CHIFFRE + "{50,200})"; // hash_contenufichier = 50*200lettre_chiffre
     private static final String ER_INFO_FICHIER = ER_HASH_NOMFICHIER + ER_ESP + ER_TAILLE + ER_ESP + ER_HASH_CONTENUFICHIER; // info_fichier
 
+    // Message vers le client
     public static final String MSG_EMPTY = "";
     public static final String MSG_LOGIN_OK = "LOGIN_OK";
     public static final String MSG_LOGIN_ERROR = "LOGIN_ERROR";
-    public static final String MSG_INVENTORY = "INVENTORY <nomfichier>#<taille>";
+    public static final String MSG_INVENTORY = "INVENTORY";
     public static final String MSG_UPLOAD_OK = "UPLOAD_OK";
     public static final String MSG_UPLOAD_ERROR = "UPLOAD_ERROR";
+    public static final String MSG_DOWNLOAD_OK = "DOWNLOAD_OK <nomfichier> <taille>";
+    public static final String MSG_DOWNLOAD_ERROR = "DOWNLOAD_ERROR";
+    public static final String MSG_PURGE_OK = "PURGE_OK";
+    public static final String MSG_PURGE_ERROR = "PURGE_ERROR";
+
+    // Message vers le container
+    public static final String MSG_POST = "POST <infofichier>";
+    public static final String MSG_DELETE = "DELETE <hashnomfichier>";
+    public static final String MSG_GET = "GET <hashnomfichier>";
+
 
     private final List<BaseProtocol<?>> protocols;
 
@@ -42,7 +58,16 @@ public class Protocols {
                 new LoginProtocol(serviceProvider, "LOGIN" + ER_ESP + ER_NOMUTILISATEUR + ER_ESP + ER_MOTPASSE),
                 new CatalogueProtocol(serviceProvider, "CATALOGUE"),
                 new UploadProtocol(serviceProvider, "UPLOAD" + ER_ESP + ER_NOMFICHIER + ER_ESP + ER_TAILLE),
-                new SayonaraProtocol(serviceProvider, "SAYONARA")
+                new DownloadProtocol(serviceProvider, "DOWNLOAD" + ER_ESP + ER_NOMFICHIER),
+                new PurgeProtocol(serviceProvider, "PURGE" + ER_ESP + ER_NOMFICHIER),
+                new SayonaraProtocol(serviceProvider, "SAYONARA"),
+                new PostOkProtocol(serviceProvider, "POST_OK"),
+                new PostErrorProtocol(serviceProvider, "POST_ERROR"),
+                new DeleteOkProtocol(serviceProvider, "DELETE_OK"),
+                new DeleteErrorProtocol(serviceProvider, "DELETE_ERROR"),
+                new GetOkProtocol(serviceProvider, "GET_OK" + ER_ESP + ER_INFO_FICHIER),
+                new GetErrorProtocol(serviceProvider, "GET_ERROR"),
+                new AliveProtocol(serviceProvider, "ALIVE" + ER_ESP + ER_DOMAINE + ER_ESP + ER_PORT)
         );
     }
 
@@ -53,16 +78,31 @@ public class Protocols {
         return template;
     }
 
-    public boolean executeProtocol(ProtocolSender sender, String line){
+    public boolean executeProtocol(ClientRunnable sender, String line){
         for (var protocol : protocols) {
-            if (protocol.matches(line)) {
-                if (sender instanceof ClientRunnable client && protocol instanceof ClientProtocol clientProtocol) {
-                    clientProtocol.execute(client, line);
-                    return true;
-                }/* else if (sender instanceof ContainerRunnable container && protocol instanceof ContainerProtocol containerProtocol) {
-                    containerProtocol.execute(container, line);
-                    return true;
-                }*/
+            if (protocol instanceof ClientProtocol clientProtocol && protocol.matches(line)) {
+                clientProtocol.execute(sender, line);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean executeProtocol(ContainerRunnable sender, String line){
+        for (var protocol : protocols) {
+            if (protocol instanceof ContainerProtocol containerProtocol && protocol.matches(line)) {
+                containerProtocol.execute(sender, line);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean executeProtocol(UdpListenerRunnable sender, String line){
+        for (var protocol : protocols) {
+            if (protocol instanceof UdpProtocol udpProtocol && protocol.matches(line)) {
+                udpProtocol.execute(sender, line);
+                return true;
             }
         }
         return false;

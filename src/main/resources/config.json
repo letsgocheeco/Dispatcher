@@ -14,10 +14,6 @@
     "login" : "willy",
     "hashpass" : "$2a$12$t15BqIkvbhxY7bIUqedbf.tjpUNhfIBG4CcGL.BvAaT9X7ae.hxoW",
     "aesKey" : "uNaZPRtQmhsoEA9WA4NDXCTIjzBeKRTF5rZIflgwsNI=",
-    "files" : [ {
-      "hashName" : "photo_de_profil.png",
-      "containerId" : "CONTAINER-ID",
-      "octet" : 28206
-    } ]
+    "files" : [ ]
   } ]
 }

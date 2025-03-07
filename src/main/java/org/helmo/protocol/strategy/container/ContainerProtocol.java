@@ -2,9 +2,9 @@ package org.helmo.protocol.strategy.container;
 
 import org.helmo.protocol.strategy.BaseProtocol;
 import org.helmo.service.ServiceProvider;
-import org.helmo.thread.ClientRunnable;
+import org.helmo.thread.ContainerRunnable;
 
-public abstract class ContainerProtocol extends BaseProtocol<ClientRunnable> {
+public abstract class ContainerProtocol extends BaseProtocol<ContainerRunnable> {
     /**
      * Constructeur qui prend la regex pour identifier le protocole.
      *

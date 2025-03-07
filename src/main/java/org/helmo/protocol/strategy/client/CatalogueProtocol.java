@@ -28,12 +28,13 @@ public class CatalogueProtocol extends ClientProtocol{
         if (userFile.isEmpty()){
             sendProtocol(sender, Protocols.MSG_EMPTY);
         } else {
+            String protocol = Protocols.MSG_INVENTORY + " ";
+
             for (var file : userFile) {
-                sendProtocol(sender, Protocols.MSG_INVENTORY, Map.of(
-                        "nomfichier", file.getHashName(),
-                        "taille", String.valueOf(file.getOctet())
-                ));
+                protocol += String.format("%s#%d ", file.getFileName(), file.getOctet());
             }
+
+            sendProtocol(sender, protocol);
         }
     }
 }

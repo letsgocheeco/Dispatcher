@@ -1,16 +1,13 @@
 package org.helmo.protocol.strategy;
 
-import org.helmo.protocol.ProtocolSender;
 import org.helmo.service.ServiceProvider;
 
 import java.util.ArrayList;
-import java.util.Map;
-import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.List;
 
-public abstract class BaseProtocol <T extends ProtocolSender>{
+public abstract class BaseProtocol <T>{
     protected final ServiceProvider serviceProvider;
     private final Pattern pattern;
 
@@ -48,14 +45,4 @@ public abstract class BaseProtocol <T extends ProtocolSender>{
      * Méthode abstraite à implémenter dans les sous-classes.
      */
     protected abstract void handleExecute(T sender, List<String> args);
-
-
-    protected void sendProtocol(T sender, String template, Map<String, String> values) {
-        sender.sendProtocol(serviceProvider.getProtocols().buildProtocol(template, values));
-    }
-
-    protected void sendProtocol(T sender, String template) {
-        sender.sendProtocol(template);
-    }
-
 }
