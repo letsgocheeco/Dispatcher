@@ -9,6 +9,15 @@
     "login" : "dave",
     "hashpass" : "$2a$12$/JSWCl01P7DS4PO8xYvcje3Y6LsI9LohMvQuO9WBGLgqPMseYmdQC",
     "aesKey" : "t2rl6qqPy9wc/4pH/eWFrQ==",
-    "files" : [ "RepasZen.png" ]
-  }]
+    "files" : [ ]
+  }, {
+    "login" : "willy",
+    "hashpass" : "$2a$12$t15BqIkvbhxY7bIUqedbf.tjpUNhfIBG4CcGL.BvAaT9X7ae.hxoW",
+    "aesKey" : "uNaZPRtQmhsoEA9WA4NDXCTIjzBeKRTF5rZIflgwsNI=",
+    "files" : [ {
+      "hashName" : "photo_de_profil.png",
+      "containerId" : "CONTAINER-ID",
+      "octet" : 28206
+    } ]
+  } ]
 }
