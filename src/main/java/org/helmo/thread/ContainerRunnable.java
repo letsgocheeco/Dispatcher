@@ -38,10 +38,16 @@ public class ContainerRunnable implements Runnable {
              BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));) {
             outputStream = output;
             printWriter = writer;
+            logger.info("Connexion avec le container {}", containerId);
             while (running){
                 if(serviceProvider.getTaskService().executeTask(this)){
+                    logger.info("Execution d'un tache par le container {}", containerId);
                     String receivedMessage = reader.readLine();
-                    serviceProvider.getProtocols().executeProtocol(this, receivedMessage);
+                    if(serviceProvider.getProtocols().executeProtocol(this, receivedMessage)){
+                        logger.info("Protocol du container executé");
+                    } else {
+                        logger.info("Protocol du container non trouvé");
+                    }
                 }
             }
         } catch (IOException e) {
