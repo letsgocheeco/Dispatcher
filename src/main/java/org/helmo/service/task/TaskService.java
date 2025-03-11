@@ -1,6 +1,8 @@
 package org.helmo.service.task;
 
 import org.helmo.service.ServiceProvider;
+import org.helmo.service.task.strategy.DeleteTask;
+import org.helmo.service.task.strategy.GetTask;
 import org.helmo.service.task.strategy.PostTask;
 import org.helmo.service.task.strategy.Task;
 import org.helmo.thread.ContainerRunnable;
@@ -9,6 +11,8 @@ import java.util.*;
 
 public class TaskService {
     public final String TASK_POST_TYPE = "POST";
+    public final String TASK_DELETE_TYPE = "DELETE";
+    public final String TASK_GET_TYPE = "GET";
 
     private final List<Task> tasks = Collections.synchronizedList(new ArrayList<>());
     private final ServiceProvider serviceProvider;
@@ -20,6 +24,8 @@ public class TaskService {
     public void addPostTask(String type, String username, List<String> args) {
         Task task = switch (type) {
             case TASK_POST_TYPE -> new PostTask(serviceProvider, username, serviceProvider.getContainerService().getCurrentContainerId(), args);
+            case TASK_DELETE_TYPE -> new DeleteTask(serviceProvider, username, serviceProvider.getContainerService().getCurrentContainerId(), args);
+            case TASK_GET_TYPE -> new GetTask(serviceProvider, username, serviceProvider.getContainerService().getCurrentContainerId(), args);
             default -> throw new IllegalArgumentException("Type de tâche non reconnu : " + type);
         };
         tasks.add(task);
