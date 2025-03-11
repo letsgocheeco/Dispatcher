@@ -15,11 +15,8 @@ public class ClientService {
     // Stocke les clients actifs
     private final Set<ClientRunnable> clients = Collections.synchronizedSet(new HashSet<>());
 
-    private final Protocols protocols;
+    private Protocols protocols;
 
-    public ClientService(Protocols protocols) {
-        this.protocols = protocols;
-    }
     /**
      * Démarre un nouveau client en l'ajoutant dans le Set et en lançant son thread.
      */
@@ -33,5 +30,18 @@ public class ClientService {
 
     public void remove(ClientRunnable clientRunnable) {
         clients.remove(clientRunnable);
+    }
+
+    public ClientRunnable getClient(String username){
+        for (var client : clients){
+            if (client.getUsername().equals(username)){
+                return client;
+            }
+        }
+        return null;
+    }
+
+    public void setProtocols(Protocols protocols) {
+        this.protocols = protocols;
     }
 }

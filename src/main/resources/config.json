@@ -1,8 +1,8 @@
 {
   "multicastAddress" : "224.123.123.123",
-  "multicastPort" : 50000,
-  "unicastPort" : 32000,
-  "networkInterface" : "ethernet_32769",
+  "multicastPort" : 50002,
+  "unicastPort" : 32002,
+  "networkInterface" : "wireless_32768",
   "tls" : true,
   "workingFolderPath" : "src/main/resources/tmp_files",
   "users" : [ {

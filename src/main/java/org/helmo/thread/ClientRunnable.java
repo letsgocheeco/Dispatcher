@@ -7,6 +7,7 @@ import org.helmo.service.ClientService;
 
 import javax.net.ssl.SSLSocket;
 import java.io.*;
+import java.util.Map;
 
 public class ClientRunnable implements Runnable {
 
@@ -71,6 +72,10 @@ public class ClientRunnable implements Runnable {
 
     public void sendProtocol(String protocol) {
         printWriter.println(protocol);
+    }
+
+    public void sendProtocol(String template, Map<String, String> values) {
+        sendProtocol(protocols.buildProtocol(template, values));
     }
 
     public void end() {

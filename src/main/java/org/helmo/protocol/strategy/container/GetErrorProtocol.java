@@ -19,6 +19,6 @@ public class GetErrorProtocol extends ContainerProtocol{
 
     @Override
     protected void handleExecute(ContainerRunnable sender, List<String> args) {
-        //TODO
+        serviceProvider.getTaskService().onReceiveResult(sender, false);
     }
 }

@@ -1,0 +1,61 @@
+package org.helmo.service.task;
+
+import org.helmo.service.ServiceProvider;
+import org.helmo.service.task.strategy.PostTask;
+import org.helmo.service.task.strategy.Task;
+import org.helmo.thread.ContainerRunnable;
+
+import java.util.*;
+
+public class TaskService {
+    public final String TASK_POST_TYPE = "POST";
+
+    private final List<Task> tasks = Collections.synchronizedList(new ArrayList<>());
+    private final ServiceProvider serviceProvider;
+
+    public TaskService(ServiceProvider serviceProvider) {
+        this.serviceProvider = serviceProvider;
+    }
+
+    public void addPostTask(String type, String username, List<String> args) {
+        Task task = switch (type) {
+            case TASK_POST_TYPE -> new PostTask(serviceProvider, username, serviceProvider.getContainerService().getCurrentContainerId(), args);
+            default -> throw new IllegalArgumentException("Type de tâche non reconnu : " + type);
+        };
+        tasks.add(task);
+    }
+
+    public boolean executeTask(ContainerRunnable container) {
+        for (var task : tasks){
+            if (task.getContainerId().equals(container.getContainerId())){
+                task.onExecute(container);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void onReceiveResult(ContainerRunnable container, boolean isSuccess, List<String> args) {
+        for (int i = 0; i < tasks.size(); i++) {
+            Task task = tasks.get(i);
+            if (task.getContainerId().equals(container.getContainerId())) {
+                if (isSuccess) {
+                    task.onSuccess(container, args);
+                } else {
+                    task.onError();
+                }
+                tasks.remove(i);
+                return;
+            }
+        }
+    }
+
+
+    public void onReceiveResult(ContainerRunnable container, boolean isSuccess){
+        onReceiveResult(container, isSuccess, List.of());
+    }
+
+
+
+
+}

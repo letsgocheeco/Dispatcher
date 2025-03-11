@@ -30,7 +30,7 @@ public class Protocols {
     private static final String ER_TAILLE = "(" + ER_CHIFFRE + "{1,10})"; // taille = 1*10chiffre
     private static final String ER_HASH_NOMFICHIER = "(" + ER_LETTRE_CHIFFRE + "{50,200})"; // hash_nomfichier = 50*200lettre_chiffre
     private static final String ER_HASH_CONTENUFICHIER = "(" + ER_LETTRE_CHIFFRE + "{50,200})"; // hash_contenufichier = 50*200lettre_chiffre
-    private static final String ER_INFO_FICHIER = ER_HASH_NOMFICHIER + ER_ESP + ER_TAILLE + ER_ESP + ER_HASH_CONTENUFICHIER; // info_fichier
+    private static final String ER_INFO_FICHIER = ER_HASH_NOMFICHIER + ER_ESP + ER_TAILLE; // info_fichier
 
     // Message vers le client
     public static final String MSG_EMPTY = "";
@@ -46,8 +46,14 @@ public class Protocols {
 
     // Message vers le container
     public static final String MSG_POST = "POST <infofichier>";
+    public static final String MSG_POST_OK = "POST_OK";
+    public static final String MSG_POST_ERROR = "POST_ERROR";
     public static final String MSG_DELETE = "DELETE <hashnomfichier>";
+    public static final String MSG_DELETE_OK = "DELETE_OK";
+    public static final String MSG_DELETE_ERROR = "DELETE_ERROR";
     public static final String MSG_GET = "GET <hashnomfichier>";
+    public static final String MSG_GET_OK = "GET_OK <infofichier>";
+    public static final String MSG_GET_ERROR = "GET_ERROR";
 
 
     private final List<BaseProtocol<?>> protocols;
