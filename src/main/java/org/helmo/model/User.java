@@ -2,6 +2,7 @@ package org.helmo.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class User {
     private String login;
@@ -26,5 +27,9 @@ public class User {
     public void setFiles(List<UserFile> files) { this.files = files; }
     public void addFile(String hashName, String containerId, long octet) {
         files.add(new UserFile(hashName, containerId, octet));
+    }
+
+    public Optional<UserFile> getFilebyName(String fileName) {
+        return files.stream().filter(f -> f.getFileName().equals(fileName)).findFirst();
     }
 }

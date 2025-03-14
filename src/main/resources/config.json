@@ -1,19 +1,23 @@
 {
   "multicastAddress" : "224.123.123.123",
-  "multicastPort" : 50002,
-  "unicastPort" : 32002,
-  "networkInterface" : "wireless_32768",
+  "multicastPort" : 50000,
+  "unicastPort" : 32000,
+  "networkInterface" : "ethernet_32769",
   "tls" : true,
   "workingFolderPath" : "src/main/resources/tmp_files",
   "users" : [ {
-    "login" : "dave",
-    "hashpass" : "$2a$12$/JSWCl01P7DS4PO8xYvcje3Y6LsI9LohMvQuO9WBGLgqPMseYmdQC",
-    "aesKey" : "t2rl6qqPy9wc/4pH/eWFrQ==",
-    "files" : [ ]
-  }, {
     "login" : "willy",
     "hashpass" : "$2a$12$t15BqIkvbhxY7bIUqedbf.tjpUNhfIBG4CcGL.BvAaT9X7ae.hxoW",
     "aesKey" : "uNaZPRtQmhsoEA9WA4NDXCTIjzBeKRTF5rZIflgwsNI=",
     "files" : [ ]
+  }, {
+    "login" : "floky237",
+    "hashpass" : "$2a$12$/dCaB1/9UqyAUsNKKBMjzOtRofSmjAM.wHtpumpJLeFv87Xwukjte",
+    "aesKey" : "mQE4I6YKHR4VxHnNtaMwmWeNRj/ZjtSdRJir4txVjJA=",
+    "files" : [ {
+      "fileName" : "retirer.png",
+      "containerId" : "CONTAINER-ID",
+      "octet" : 8706
+    } ]
   } ]
 }
