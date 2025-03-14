@@ -1,7 +1,5 @@
 package org.helmo.service;
 
-import org.helmo.protocol.Protocols;
-import org.helmo.thread.ClientRunnable;
 import org.helmo.thread.ContainerRunnable;
 
 import java.util.*;
@@ -14,7 +12,7 @@ public class ContainerService {
 
     public void startContainer(String containerId, String ip, int port) {
         ContainerRunnable container = containers.get(containerId);
-        if (container == null){
+        if (container == null) {
             ContainerRunnable containerRunnable = new ContainerRunnable(containerId, ip, port, serviceProvider);
             Thread containerThread = new Thread(containerRunnable);
             containers.put(containerId, containerRunnable);
@@ -26,11 +24,11 @@ public class ContainerService {
         containers.remove(containerId);
     }
 
-    public ContainerRunnable getContainer(String containerId){
-       return containers.get(containerId);
+    public ContainerRunnable getContainer(String containerId) {
+        return containers.get(containerId);
     }
 
-    public synchronized String getCurrentContainerId(){
+    public synchronized String getCurrentContainerId() {
         if (containers.isEmpty()) {
             return null;
         }
@@ -40,7 +38,8 @@ public class ContainerService {
         index = (index + 1) % containerIds.size();
         return containerId;
     }
-    public void setServiceProvider(ServiceProvider serviceProvider){
+
+    public void setServiceProvider(ServiceProvider serviceProvider) {
         this.serviceProvider = serviceProvider;
     }
 }

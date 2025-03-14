@@ -2,8 +2,6 @@ package org.helmo.thread;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.helmo.protocol.Protocols;
-import org.helmo.service.ContainerService;
 import org.helmo.service.ServiceProvider;
 
 import java.io.*;
@@ -35,23 +33,31 @@ public class ContainerRunnable implements Runnable {
         try (Socket socket = new Socket(ip, port);
              OutputStream output = socket.getOutputStream();
              PrintWriter writer = new PrintWriter(output, true);
-             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));) {
+             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
             outputStream = output;
             printWriter = writer;
             logger.info("Connexion avec le container {}", containerId);
-            while (running){
-                if(serviceProvider.getTaskService().executeTask(this)){
-                    logger.info("Execution d'un tache par le container {}", containerId);
-                    String receivedMessage = reader.readLine();
-                    if(serviceProvider.getProtocols().executeProtocol(this, receivedMessage)){
-                        logger.info("Protocol du container executé");
-                    } else {
-                        logger.info("Protocol du container non trouvé");
-                    }
+            while (running) {
+                if (socket.isClosed() || !socket.isConnected()) {
+                    this.end();
+                } else {
+                    this.executeTask(reader);
                 }
             }
         } catch (IOException e) {
             logger.error("********Erreur de connexion avec le container*******");
+        }
+    }
+
+    private void executeTask(BufferedReader reader) throws IOException {
+        if (serviceProvider.getTaskService().executeTask(this)) {
+            logger.info("Execution d'un tache par le container {}", containerId);
+            String receivedMessage = reader.readLine();
+            if (serviceProvider.getProtocols().executeProtocol(this, receivedMessage)) {
+                logger.info("Protocol du container executé");
+            } else {
+                logger.info("Protocol du container non trouvé");
+            }
         }
     }
 
@@ -68,11 +74,12 @@ public class ContainerRunnable implements Runnable {
     public void sendProtocol(String template) {
         printWriter.println(template);
     }
+
     public void sendProtocol(String template, Map<String, String> values) {
         printWriter.println(serviceProvider.getProtocols().buildProtocol(template, values));
     }
 
-    public String getContainerId(){
+    public String getContainerId() {
         return containerId;
     }
 

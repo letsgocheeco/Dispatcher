@@ -21,7 +21,7 @@ public class PurgeProtocol extends ClientProtocol{
     protected void handleExecute(ClientRunnable sender, List<String> args) {
         if (!sender.isAuth()) return;
 
-        sendProtocol(sender, Protocols.MSG_PURGE_ERROR);
+        sender.sendProtocol(Protocols.MSG_PURGE_ERROR);
 
         //TODO
     }

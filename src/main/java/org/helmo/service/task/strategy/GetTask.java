@@ -26,6 +26,9 @@ public class GetTask extends Task{
     @Override
     public void onError() {
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
-        clientRunnable.sendProtocol(Protocols.MSG_GET_ERROR);
+        if (clientRunnable != null){
+            clientRunnable.sendProtocol(Protocols.MSG_GET_ERROR);
+
+        }
     }
 }

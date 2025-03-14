@@ -9,10 +9,7 @@ import org.helmo.service.*;
 import org.helmo.service.task.TaskService;
 import org.helmo.thread.UdpListenerRunnable;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.util.Objects;
 
 
 public class Program {
@@ -21,7 +18,7 @@ public class Program {
     private static final Logger logger = LogManager.getLogger(Program.class);
 
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args){
         ConfigService configService = new ConfigService();
         Config config = configService.getConfig();
         AuthService authService = new AuthService(configService);

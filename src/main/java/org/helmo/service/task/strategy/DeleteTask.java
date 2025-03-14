@@ -21,12 +21,16 @@ public class DeleteTask extends Task{
     @Override
     public void onSuccess(ContainerRunnable containerRunnable, List<String> args) {
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
-        clientRunnable.sendProtocol(Protocols.MSG_DELETE_OK);
+        if (clientRunnable != null){
+            clientRunnable.sendProtocol(Protocols.MSG_DELETE_OK);
+        }
     }
 
     @Override
     public void onError() {
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
-        clientRunnable.sendProtocol(Protocols.MSG_DELETE_ERROR);
+        if (clientRunnable != null){
+            clientRunnable.sendProtocol(Protocols.MSG_DELETE_ERROR);
+        }
     }
 }

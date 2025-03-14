@@ -24,12 +24,17 @@ public class PostTask extends Task{
     @Override
     public void onSuccess(ContainerRunnable containerRunnable, List<String> args) {
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
-        clientRunnable.sendProtocol(Protocols.MSG_POST_OK);
+        if (clientRunnable != null){
+            clientRunnable.sendProtocol(Protocols.MSG_POST_OK);
+        }
     }
 
     @Override
     public void onError() {
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
-        clientRunnable.sendProtocol(Protocols.MSG_POST_ERROR);
+        if (clientRunnable != null)
+        {
+            clientRunnable.sendProtocol(Protocols.MSG_POST_ERROR);
+        }
     }
 }

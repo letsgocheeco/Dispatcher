@@ -16,9 +16,9 @@ public class RegisterProtocol extends ClientProtocol {
     protected void handleExecute(ClientRunnable sender, List<String> args) {
         if (serviceProvider.getAuthService().register(args.get(0), args.get(1))){
             sender.setUsername(args.get(0));
-            sendProtocol(sender, Protocols.MSG_LOGIN_OK);
+            sender.sendProtocol(Protocols.MSG_LOGIN_OK);
         } else {
-            sendProtocol(sender, Protocols.MSG_LOGIN_ERROR);
+            sender.sendProtocol(Protocols.MSG_LOGIN_ERROR);
         }
     }
 

@@ -31,42 +31,41 @@ public class ClientRunnable implements Runnable {
     @Override
     public void run() {
         running = true;
-        try(
+        try (
                 BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                 PrintWriter writer = new PrintWriter(clientSocket.getOutputStream(), true);
                 InputStream input = clientSocket.getInputStream()
         ) {
             printWriter = writer;
             inputStream = input;
-            while(running) {
+            while (running) {
                 String receivedMessage = reader.readLine();
                 if (receivedMessage == null) {
                     this.end();
                 } else {
                     logger.info("Message reçu du client {}: {}", username == null ? "anonyme" : username, receivedMessage);
-                    if(protocols.executeProtocol(this, receivedMessage)){
+                    if (protocols.executeProtocol(this, receivedMessage)) {
                         logger.info("Protocol executé");
                     } else {
                         logger.info("Protocol non trouvé");
                     }
                 }
             }
-        } catch(IOException ex) {
+        } catch (IOException ex) {
             logger.error("********Erreur de connexion avec le client*******");
         }
     }
 
 
-
-    public boolean isAuth(){
+    public boolean isAuth() {
         return username != null;
     }
 
-    public String getUsername(){
+    public String getUsername() {
         return username;
     }
 
-    public void setUsername(String username){
+    public void setUsername(String username) {
         this.username = username;
     }
 

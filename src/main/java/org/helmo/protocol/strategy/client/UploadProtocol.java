@@ -34,9 +34,9 @@ public class UploadProtocol extends ClientProtocol{
         if (fileService.receiveFile(sender.getInputStream(), args.get(0), octet, user.getAesKey())){
             user.addFile(fileName, "CONTAINER-ID", octet);
             serviceProvider.getConfigService().saveConfig();
-            sendProtocol(sender, Protocols.MSG_UPLOAD_OK);
+            sender.sendProtocol(Protocols.MSG_UPLOAD_OK);
         } else {
-            sendProtocol(sender, Protocols.MSG_UPLOAD_ERROR);
+            sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
         }
     }
 }

@@ -21,7 +21,7 @@ public class TaskService {
         this.serviceProvider = serviceProvider;
     }
 
-    public void addPostTask(String type, String username, List<String> args) {
+    public void addTask(String type, String username, List<String> args) {
         Task task = switch (type) {
             case TASK_POST_TYPE -> new PostTask(serviceProvider, username, serviceProvider.getContainerService().getCurrentContainerId(), args);
             case TASK_DELETE_TYPE -> new DeleteTask(serviceProvider, username, serviceProvider.getContainerService().getCurrentContainerId(), args);

@@ -16,12 +16,4 @@ public abstract class ClientProtocol extends BaseProtocol<ClientRunnable> {
     public ClientProtocol(ServiceProvider serviceProvider, String regex) {
         super(serviceProvider, regex);
     }
-
-    protected void sendProtocol(ClientRunnable sender, String template, Map<String, String> values) {
-        sender.sendProtocol(serviceProvider.getProtocols().buildProtocol(template, values));
-    }
-
-    protected void sendProtocol(ClientRunnable sender, String template) {
-        sender.sendProtocol(template);
-    }
 }

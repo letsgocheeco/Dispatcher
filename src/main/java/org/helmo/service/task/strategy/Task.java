@@ -27,7 +27,4 @@ public abstract class Task {
     public abstract void onSuccess(ContainerRunnable containerRunnable, List<String> args);
     public abstract void onError();
 
-    public String getUsername(){
-        return username;
-    }
 }
