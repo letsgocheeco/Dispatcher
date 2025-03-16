@@ -3,8 +3,10 @@ package org.helmo.protocol.strategy.client;
 import org.helmo.model.UserFile;
 import org.helmo.protocol.Protocols;
 import org.helmo.service.ServiceProvider;
+import org.helmo.service.task.TaskService;
 import org.helmo.thread.ClientRunnable;
 
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.Map;
 
@@ -25,19 +27,19 @@ public class DownloadProtocol extends ClientProtocol{
 
         //TODO
         var user = serviceProvider.getAuthService().getUser(sender.getUsername());
-        var giveUserfile = user.getFilebyName(args.get(0));
+        var giveUserFile = user.getFilebyName(args.get(0));
 
-        if(giveUserfile.isEmpty()){
+        if(giveUserFile.isEmpty()){
             sender.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
-        }else{
-            UserFile userFile = giveUserfile.get();
-            var fileService = serviceProvider.getFileService();
-            if(fileService.decryptFile(args.get(0), user.getAesKey())){
-                sender.sendProtocol(Protocols.MSG_DOWNLOAD_OK, Map.of(
-                        "nomfichier", args.get(0),
-                        "taille", userFile.getFileName()
-                ));
-            }
+            return;
+        }
+        UserFile userFile = giveUserFile.get();
+
+        try {
+            String hashFileName = serviceProvider.getFileService().hashFileNameSHA3(args.get(0));
+            serviceProvider.getTaskService().addTask(TaskService.TASK_GET_TYPE, sender.getUsername(), List.of(hashFileName), userFile.getContainerId());
+        } catch (NoSuchAlgorithmException e) {
+            sender.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
         }
     }
 }

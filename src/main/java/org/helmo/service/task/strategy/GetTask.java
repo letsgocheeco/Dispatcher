@@ -20,15 +20,18 @@ public class GetTask extends Task{
 
     @Override
     public void onSuccess(ContainerRunnable containerRunnable, List<String> args) {
-       //todo
+        ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
+        if (clientRunnable == null) return;
+        clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_OK, Map.of(
+                "nomfichier", args.get(0),
+                "taille", args.get(1)
+        ));
     }
 
     @Override
     public void onError() {
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
-        if (clientRunnable != null){
-            clientRunnable.sendProtocol(Protocols.MSG_GET_ERROR);
-
-        }
+        if (clientRunnable == null) return;
+        clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
     }
 }

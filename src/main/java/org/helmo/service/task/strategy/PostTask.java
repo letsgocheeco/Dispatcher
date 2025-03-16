@@ -8,7 +8,7 @@ import org.helmo.thread.ContainerRunnable;
 import java.util.List;
 import java.util.Map;
 
-public class PostTask extends Task{
+public class PostTask extends Task {
 
 
     public PostTask(ServiceProvider serviceProvider, String username, String containerId, List<String> args) {
@@ -24,17 +24,15 @@ public class PostTask extends Task{
     @Override
     public void onSuccess(ContainerRunnable containerRunnable, List<String> args) {
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
-        if (clientRunnable != null){
-            clientRunnable.sendProtocol(Protocols.MSG_POST_OK);
-        }
+        if (clientRunnable == null) return;
+        clientRunnable.sendProtocol(Protocols.MSG_UPLOAD_OK);
+
     }
 
     @Override
     public void onError() {
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
-        if (clientRunnable != null)
-        {
-            clientRunnable.sendProtocol(Protocols.MSG_POST_ERROR);
-        }
+        if (clientRunnable == null) return;
+        clientRunnable.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
     }
 }

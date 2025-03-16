@@ -4,10 +4,9 @@ import org.helmo.model.User;
 import org.helmo.protocol.Protocols;
 import org.helmo.service.FileService;
 import org.helmo.service.ServiceProvider;
+import org.helmo.service.task.TaskService;
 import org.helmo.thread.ClientRunnable;
 
-import java.io.File;
-import java.util.Base64;
 import java.util.List;
 
 public class UploadProtocol extends ClientProtocol{
@@ -31,12 +30,16 @@ public class UploadProtocol extends ClientProtocol{
         String fileName = args.get(0);
         User user = serviceProvider.getAuthService().getUser(sender.getUsername());
         long octet = Long.parseLong(args.get(1));
-        if (fileService.receiveFile(sender.getInputStream(), args.get(0), octet, user.getAesKey())){
-            user.addFile(fileName, "CONTAINER-ID", octet);
-            serviceProvider.getConfigService().saveConfig();
-            sender.sendProtocol(Protocols.MSG_UPLOAD_OK);
-        } else {
+        String hashFileName = fileService.receiveFile(sender.getInputStream(), args.get(0), octet, user.getAesKey());
+        if (hashFileName == null){
             sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
+            return;
         }
+        String containerId = serviceProvider.getContainerService().getCurrentContainerId();
+        user.addFile(fileName, containerId, octet);
+        serviceProvider.getConfigService().saveConfig();
+
+        //todo RECUPERER TAILLE FICHIER CRYPTER (Remplacer ceci: args.get(1))
+        serviceProvider.getTaskService().addTask(TaskService.TASK_POST_TYPE, sender.getUsername(), List.of(hashFileName, args.get(1)));
     }
 }

@@ -20,6 +20,7 @@ public class ContainerRunnable implements Runnable {
 
     private PrintWriter printWriter;
     private OutputStream outputStream;
+    private InputStream inputStream;
 
     public ContainerRunnable(String containerId, String ip, int port, ServiceProvider serviceProvider) {
         this.containerId = containerId;
@@ -33,9 +34,11 @@ public class ContainerRunnable implements Runnable {
         try (Socket socket = new Socket(ip, port);
              OutputStream output = socket.getOutputStream();
              PrintWriter writer = new PrintWriter(output, true);
-             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+             InputStream input = socket.getInputStream()) {
             outputStream = output;
             printWriter = writer;
+            inputStream = input;
             logger.info("Connexion avec le container {}", containerId);
             while (running) {
                 if (socket.isClosed() || !socket.isConnected()) {
@@ -83,4 +86,7 @@ public class ContainerRunnable implements Runnable {
         return containerId;
     }
 
+    public InputStream getInputStream() {
+        return inputStream;
+    }
 }

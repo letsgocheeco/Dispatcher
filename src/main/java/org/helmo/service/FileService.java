@@ -26,7 +26,7 @@ public class FileService {
     /**
      * Reçoit le fichier du client et le chiffre
      */
-    public boolean receiveFile(InputStream input, String fileName, long fileSize, String userAESKey) {
+    public String receiveFile(InputStream input, String fileName, long fileSize, String userAESKey) {
         SecretKey secretKey = decodeSecretKey(userAESKey);
         long currentOffset = 0;
         try {
@@ -48,10 +48,10 @@ public class FileService {
             //Lire et chiffrer le fichier
             saveCryptFile(input, fileSize, hashedFileName, cipher, iv, currentOffset);
 
-            return true;
+            return hashedFileName;
         } catch(Exception ex) {
             logger.error("Erreur d'enregistrement de fichier dans le repertoire temporaire", ex);
-            return false;
+            return null;
         }
     }
 
@@ -188,7 +188,7 @@ public class FileService {
      * Hash le nom du fichier au format SHA3-384
      * @param fileName : Nom du fichier
      */
-    private String hashFileNameSHA3(String fileName) throws NoSuchAlgorithmException {
+    public String hashFileNameSHA3(String fileName) throws NoSuchAlgorithmException {
         MessageDigest digest = MessageDigest.getInstance("SHA3-384");
         byte[] hash = digest.digest(fileName.getBytes());
         return Base64.getUrlEncoder().withoutPadding().encodeToString(hash); // Encodage Base64 URL safe

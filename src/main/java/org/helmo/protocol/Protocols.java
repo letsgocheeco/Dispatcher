@@ -46,14 +46,8 @@ public class Protocols {
 
     // Message vers le container
     public static final String MSG_POST = "POST <infofichier>";
-    public static final String MSG_POST_OK = "POST_OK";
-    public static final String MSG_POST_ERROR = "POST_ERROR";
     public static final String MSG_DELETE = "DELETE <hashnomfichier>";
-    public static final String MSG_DELETE_OK = "DELETE_OK";
-    public static final String MSG_DELETE_ERROR = "DELETE_ERROR";
     public static final String MSG_GET = "GET <hashnomfichier>";
-    public static final String MSG_GET_OK = "GET_OK <infofichier>";
-    public static final String MSG_GET_ERROR = "GET_ERROR";
 
 
     private final List<BaseProtocol<?>> protocols;
