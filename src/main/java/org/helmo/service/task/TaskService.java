@@ -21,7 +21,8 @@ public class TaskService {
         this.serviceProvider = serviceProvider;
     }
 
-    public void addTask(String type, String username, List<String> args, String containerId){
+    public boolean addTask(String type, String username, List<String> args, String containerId){
+        if (serviceProvider.getContainerService().getContainer(containerId) == null) return false;
         Task task = switch (type) {
             case TASK_POST_TYPE -> new PostTask(serviceProvider, username, containerId, args);
             case TASK_DELETE_TYPE -> new DeleteTask(serviceProvider, username, containerId, args);
@@ -29,10 +30,11 @@ public class TaskService {
             default -> throw new IllegalStateException("Unexpected value: " + type);
         };
         tasks.add(task);
+        return true;
     }
 
-    public void addTask(String type, String username, List<String> args) {
-       this.addTask(type, username, args, serviceProvider.getContainerService().getCurrentContainerId());
+    public boolean addTask(String type, String username, List<String> args) {
+       return this.addTask(type, username, args, serviceProvider.getContainerService().getCurrentContainerId());
     }
 
     public boolean executeTask(ContainerRunnable container) {

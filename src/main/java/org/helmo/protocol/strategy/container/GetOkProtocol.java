@@ -19,15 +19,6 @@ public class GetOkProtocol extends ContainerProtocol{
 
     @Override
     protected void handleExecute(ContainerRunnable sender, List<String> args) {
-        //TODO
-
-         /*
-        var fileService = serviceProvider.getFileService();
-        if(fileService.decryptFile(args.get(0), user.getAesKey())){
-            sender.sendProtocol(Protocols.MSG_DOWNLOAD_OK, Map.of(
-                    "nomfichier", args.get(0),
-                    "taille", userFile.getFileName()
-            ));
-        }*/
+        serviceProvider.getTaskService().onReceiveResult(sender, true, args);
     }
 }

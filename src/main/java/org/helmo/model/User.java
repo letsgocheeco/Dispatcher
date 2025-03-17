@@ -25,11 +25,20 @@ public class User {
     public String getAesKey() { return aesKey; }
     public List<UserFile> getFiles() { return files; }
     public void setFiles(List<UserFile> files) { this.files = files; }
-    public void addFile(String hashName, String containerId, long octet) {
-        files.add(new UserFile(hashName, containerId, octet));
+    public void addFile(String fileName, String containerId, long octet) {
+        files.add(new UserFile(fileName, containerId, octet));
     }
 
     public Optional<UserFile> getFilebyName(String fileName) {
         return files.stream().filter(f -> f.getFileName().equals(fileName)).findFirst();
+    }
+
+    public void deleteFileByName(String fileName){
+        for (int i = 0; i < files.size(); i++){
+            if (files.get(i).getFileName().equals(fileName)){
+                files.remove(i);
+                return;
+            }
+        }
     }
 }

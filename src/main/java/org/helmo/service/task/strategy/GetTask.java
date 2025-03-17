@@ -1,5 +1,6 @@
 package org.helmo.service.task.strategy;
 
+import org.helmo.model.User;
 import org.helmo.protocol.Protocols;
 import org.helmo.service.ServiceProvider;
 import org.helmo.thread.ClientRunnable;
@@ -20,12 +21,26 @@ public class GetTask extends Task{
 
     @Override
     public void onSuccess(ContainerRunnable containerRunnable, List<String> args) {
+        String hashFileName = args.get(0);
+        long hashOctet = Long.parseLong(args.get(1));
+
+        var fileService = serviceProvider.getFileService();
+        fileService.receiveFile(containerRunnable.getInputStream(), hashFileName, hashOctet);
+        User user = serviceProvider.getAuthService().getUser(this.username);
+
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
-        if (clientRunnable == null) return;
-        clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_OK, Map.of(
-                "nomfichier", args.get(0),
-                "taille", args.get(1)
-        ));
+        if (clientRunnable != null) {
+            String fileName = this.args.get(1);
+            if(fileService.decryptFile(fileName, user.getAesKey())){
+                clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_OK, Map.of(
+                        "nomfichier", fileName,
+                        "taille", String.valueOf(fileService.getFileSize(fileName))
+                ));
+                fileService.sendFile(fileName, clientRunnable.getOutputStream());
+                fileService.deleteFile(fileName);
+            }
+        }
+        fileService.deleteFile(hashFileName);
     }
 
     @Override

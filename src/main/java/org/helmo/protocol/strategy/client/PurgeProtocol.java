@@ -32,7 +32,14 @@ public class PurgeProtocol extends ClientProtocol{
         UserFile userFile = giveUserFile.get();
         try {
             String hashFileName = serviceProvider.getFileService().hashFileNameSHA3(args.get(0));
-            serviceProvider.getTaskService().addTask(TaskService.TASK_DELETE_TYPE, sender.getUsername(), List.of(hashFileName), userFile.getContainerId());
+            if (!serviceProvider.getTaskService().addTask(
+                    TaskService.TASK_DELETE_TYPE,
+                    sender.getUsername(),
+                    List.of(hashFileName, args.get(0)),
+                    userFile.getContainerId()
+            )){
+                sender.sendProtocol(Protocols.MSG_PURGE_ERROR);
+            }
         } catch (NoSuchAlgorithmException e) {
             sender.sendProtocol(Protocols.MSG_PURGE_ERROR);
         }

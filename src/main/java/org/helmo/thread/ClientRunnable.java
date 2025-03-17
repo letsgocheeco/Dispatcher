@@ -21,6 +21,7 @@ public class ClientRunnable implements Runnable {
 
     private String username = null;
     private boolean running;
+    private OutputStream outputStream;
 
     public ClientRunnable(ClientService clientService, SSLSocket clientSocket, Protocols protocols) {
         this.clientService = clientService;
@@ -34,10 +35,12 @@ public class ClientRunnable implements Runnable {
         try (
                 BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                 PrintWriter writer = new PrintWriter(clientSocket.getOutputStream(), true);
-                InputStream input = clientSocket.getInputStream()
+                InputStream input = clientSocket.getInputStream();
+                OutputStream output = clientSocket.getOutputStream();
         ) {
             printWriter = writer;
             inputStream = input;
+            outputStream = output;
             while (running) {
                 String receivedMessage = reader.readLine();
                 if (receivedMessage == null) {
@@ -91,5 +94,9 @@ public class ClientRunnable implements Runnable {
 
     public InputStream getInputStream() {
         return inputStream;
+    }
+
+    public OutputStream getOutputStream() {
+        return outputStream;
     }
 }

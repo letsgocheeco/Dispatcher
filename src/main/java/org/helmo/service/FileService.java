@@ -26,7 +26,7 @@ public class FileService {
     /**
      * Reçoit le fichier du client et le chiffre
      */
-    public String receiveFile(InputStream input, String fileName, long fileSize, String userAESKey) {
+    public String receiveFileAndCrypt(InputStream input, String fileName, long fileSize, String userAESKey) {
         SecretKey secretKey = decodeSecretKey(userAESKey);
         long currentOffset = 0;
         try {
@@ -52,6 +52,31 @@ public class FileService {
         } catch(Exception ex) {
             logger.error("Erreur d'enregistrement de fichier dans le repertoire temporaire", ex);
             return null;
+        }
+    }
+
+
+    public boolean receiveFile(InputStream input, String fileName, long fileSize) {
+        int bytesReceived = 0;
+        BufferedOutputStream bosFile = null;
+
+        try {
+            byte[] buffer = new byte[DEFAULT_BUFFER];
+            bosFile = new BufferedOutputStream(new FileOutputStream(String.format("%s/%s", path, fileName)));
+            long currentOffset = 0;
+
+            while((currentOffset < fileSize) && ((bytesReceived = input.read(buffer)) > 0)) {
+                bosFile.write(buffer, 0, bytesReceived);
+                currentOffset += bytesReceived;
+            }
+            bosFile.flush();
+            bosFile.close();
+
+            return true;
+        } catch(Exception ex) {
+            ex.printStackTrace();
+            if(bosFile != null) { try { bosFile.close(); } catch(Exception e) {} }
+            return false;
         }
     }
 
@@ -192,6 +217,42 @@ public class FileService {
         MessageDigest digest = MessageDigest.getInstance("SHA3-384");
         byte[] hash = digest.digest(fileName.getBytes());
         return Base64.getUrlEncoder().withoutPadding().encodeToString(hash); // Encodage Base64 URL safe
+    }
+
+    /**
+     * Supprime un fichier dans le répertoire spécifié.
+     * @param fileName Nom du fichier à supprimer.
+     * @return true si le fichier a été supprimé avec succès, false sinon.
+     */
+    public boolean deleteFile(String fileName) {
+        File file = new File(path + "/" + fileName);
+        if (file.exists()) {
+            if (file.delete()) {
+                logger.info("Fichier supprimé avec succès : " + fileName);
+                return true;
+            } else {
+                logger.error("Échec de la suppression du fichier : " + fileName);
+                return false;
+            }
+        } else {
+            logger.warn("Fichier introuvable : " + fileName);
+            return false;
+        }
+    }
+
+    /**
+     * Retourne la taille d'un fichier en octets.
+     * @param fileName Nom du fichier.
+     * @return Taille du fichier en octets, ou -1 si le fichier n'existe pas.
+     */
+    public long getFileSize(String fileName) {
+        File file = new File(path + "/" + fileName);
+        if (file.exists() && file.isFile()) {
+            return file.length();
+        } else {
+            logger.warn("Impossible de récupérer la taille, fichier introuvable : " + fileName);
+            return -1;
+        }
     }
 
 }

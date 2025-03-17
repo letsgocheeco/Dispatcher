@@ -30,16 +30,23 @@ public class UploadProtocol extends ClientProtocol{
         String fileName = args.get(0);
         User user = serviceProvider.getAuthService().getUser(sender.getUsername());
         long octet = Long.parseLong(args.get(1));
-        String hashFileName = fileService.receiveFile(sender.getInputStream(), args.get(0), octet, user.getAesKey());
+        String hashFileName = fileService.receiveFileAndCrypt(sender.getInputStream(), fileName, octet, user.getAesKey());
         if (hashFileName == null){
             sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
             return;
         }
-        String containerId = serviceProvider.getContainerService().getCurrentContainerId();
-        user.addFile(fileName, containerId, octet);
-        serviceProvider.getConfigService().saveConfig();
-
-        //todo RECUPERER TAILLE FICHIER CRYPTER (Remplacer ceci: args.get(1))
-        serviceProvider.getTaskService().addTask(TaskService.TASK_POST_TYPE, sender.getUsername(), List.of(hashFileName, args.get(1)));
+        long hashOctet = fileService.getFileSize(fileName);
+        if (!serviceProvider
+                .getTaskService()
+                .addTask(
+                        TaskService.TASK_POST_TYPE,
+                        sender.getUsername(),
+                        List.of(hashFileName, String.valueOf(hashOctet), fileName, String.valueOf(octet))
+                )){
+            sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
+        }
     }
+
+
+
 }

@@ -1,5 +1,6 @@
 package org.helmo.service.task.strategy;
 
+import org.helmo.model.User;
 import org.helmo.protocol.Protocols;
 import org.helmo.service.ServiceProvider;
 import org.helmo.thread.ClientRunnable;
@@ -19,14 +20,17 @@ public class PostTask extends Task {
     public void onExecute(ContainerRunnable containerRunnable) {
         containerRunnable.sendProtocol(Protocols.MSG_POST, Map.of("infofichier", args.get(0) + " " + args.get(1)));
         serviceProvider.getFileService().sendFile(args.get(0), containerRunnable.getOutputStream());
+        serviceProvider.getFileService().deleteFile(args.get(0));
     }
 
     @Override
     public void onSuccess(ContainerRunnable containerRunnable, List<String> args) {
+        User user = serviceProvider.getAuthService().getUser(this.username);
+        user.addFile(this.args.get(2), containerRunnable.getContainerId(), Long.parseLong(this.args.get(3)));
+        serviceProvider.getConfigService().saveConfig();
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
         if (clientRunnable == null) return;
         clientRunnable.sendProtocol(Protocols.MSG_UPLOAD_OK);
-
     }
 
     @Override
