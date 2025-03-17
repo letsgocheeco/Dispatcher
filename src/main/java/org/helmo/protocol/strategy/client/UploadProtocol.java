@@ -35,7 +35,7 @@ public class UploadProtocol extends ClientProtocol{
             sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
             return;
         }
-        long hashOctet = fileService.getFileSize(fileName);
+        long hashOctet = fileService.getFileSize(hashFileName);
         if (!serviceProvider
                 .getTaskService()
                 .addTask(
