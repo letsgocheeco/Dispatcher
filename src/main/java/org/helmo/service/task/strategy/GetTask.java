@@ -9,7 +9,7 @@ import org.helmo.thread.ContainerRunnable;
 import java.util.List;
 import java.util.Map;
 
-public class GetTask extends Task{
+public class GetTask extends Task {
     public GetTask(ServiceProvider serviceProvider, String username, String containerId, List<String> args) {
         super(serviceProvider, username, containerId, args);
     }
@@ -23,6 +23,12 @@ public class GetTask extends Task{
     public void onSuccess(ContainerRunnable containerRunnable, List<String> args) {
         String hashFileName = args.get(0);
         long hashOctet = Long.parseLong(args.get(1));
+        /*
+         TODO
+                HASH_CONTENUFICHIER (hashContent)
+                VERIFIER LE FICHIER AVEC LA CLE DE CHIFFREMENT RECU
+                String hashContent = args.get(2);
+         */
 
         var fileService = serviceProvider.getFileService();
         fileService.receiveFile(containerRunnable.getInputStream(), hashFileName, hashOctet);
@@ -31,7 +37,7 @@ public class GetTask extends Task{
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
         if (clientRunnable != null) {
             String fileName = this.args.get(1);
-            if(fileService.decryptFile(fileName, user.getAesKey())){
+            if (fileService.decryptFile(fileName, user.getAesKey())) {
                 clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_OK, Map.of(
                         "nomfichier", fileName,
                         "taille", String.valueOf(fileService.getFileSize(fileName))

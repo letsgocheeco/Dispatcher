@@ -18,7 +18,15 @@ public class PostTask extends Task {
 
     @Override
     public void onExecute(ContainerRunnable containerRunnable) {
-        containerRunnable.sendProtocol(Protocols.MSG_POST, Map.of("infofichier", args.get(0) + " " + args.get(1)));
+         /*
+         TODO
+                HASH_CONTENUFICHIER
+                GENERER UN CLE DE CHIFFREMENT
+         */
+        containerRunnable.sendProtocol(Protocols.MSG_POST,
+                Map.of("infofichier",
+                        args.get(0) + " " + args.get(1) + "HASH_CONTENUFICHIER"
+                ));
         serviceProvider.getFileService().sendFile(args.get(0), containerRunnable.getOutputStream());
         serviceProvider.getFileService().deleteFile(args.get(0));
     }

@@ -30,7 +30,7 @@ public class Protocols {
     private static final String ER_TAILLE = "(" + ER_CHIFFRE + "{1,10})"; // taille = 1*10chiffre
     private static final String ER_HASH_NOMFICHIER = "(" + ER_LETTRE_CHIFFRE + "{50,200})"; // hash_nomfichier = 50*200lettre_chiffre
     private static final String ER_HASH_CONTENUFICHIER = "(" + ER_LETTRE_CHIFFRE + "{50,200})"; // hash_contenufichier = 50*200lettre_chiffre
-    private static final String ER_INFO_FICHIER = ER_HASH_NOMFICHIER + ER_ESP + ER_TAILLE; // info_fichier
+    private static final String ER_INFO_FICHIER = ER_HASH_NOMFICHIER + ER_ESP + ER_TAILLE + ER_ESP + ER_HASH_CONTENUFICHIER; // info_fichier
 
     // Message vers le client
     public static final String MSG_EMPTY = "";
