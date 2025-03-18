@@ -8,6 +8,7 @@ import org.helmo.thread.ContainerRunnable;
 
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 
 public class GetTask extends Task {
     public GetTask(ServiceProvider serviceProvider, String username, String containerId, List<String> args) {
@@ -21,6 +22,7 @@ public class GetTask extends Task {
 
     @Override
     public void onSuccess(ContainerRunnable containerRunnable, List<String> args) {
+        Logger.getAnonymousLogger().info("test");
         String hashFileName = args.get(0);
         long hashOctet = Long.parseLong(args.get(1));
         /*
@@ -35,15 +37,19 @@ public class GetTask extends Task {
         User user = serviceProvider.getAuthService().getUser(this.username);
 
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
+        Logger.getAnonymousLogger().info("test1");
         if (clientRunnable != null) {
+            Logger.getAnonymousLogger().info("test2");
             String fileName = this.args.get(1);
             if (fileService.decryptFile(fileName, user.getAesKey())) {
+                Logger.getAnonymousLogger().info("test3");
                 clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_OK, Map.of(
                         "nomfichier", fileName,
                         "taille", String.valueOf(fileService.getFileSize(fileName))
                 ));
                 fileService.sendFile(fileName, clientRunnable.getOutputStream());
                 fileService.deleteFile(fileName);
+                Logger.getAnonymousLogger().info("test5");
             }
         }
         fileService.deleteFile(hashFileName);

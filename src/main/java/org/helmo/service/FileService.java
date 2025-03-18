@@ -210,13 +210,21 @@ public class FileService {
     }
 
     /**
-     * Hash le nom du fichier au format SHA3-384
+     * Hash le nom du fichier au format SHA3-384 et retourne une chaîne hexadécimale (uniquement lettres et chiffres).
      * @param fileName : Nom du fichier
+     * @return Hash SHA3-384 en hexadécimal
      */
     public String hashFileNameSHA3(String fileName) throws NoSuchAlgorithmException {
         MessageDigest digest = MessageDigest.getInstance("SHA3-384");
         byte[] hash = digest.digest(fileName.getBytes());
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(hash); // Encodage Base64 URL safe
+
+        // Convertir en hexadécimal
+        StringBuilder hexString = new StringBuilder();
+        for (byte b : hash) {
+            hexString.append(String.format("%02x", b));
+        }
+
+        return hexString.toString(); // Retourne uniquement lettres et chiffres (0-9, a-f)
     }
 
     /**

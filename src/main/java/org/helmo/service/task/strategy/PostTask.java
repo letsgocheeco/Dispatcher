@@ -25,7 +25,7 @@ public class PostTask extends Task {
          */
         containerRunnable.sendProtocol(Protocols.MSG_POST,
                 Map.of("infofichier",
-                        args.get(0) + " " + args.get(1) + "HASH_CONTENUFICHIER"
+                        args.get(0) + " " + args.get(1) + " " + "HASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENU"
                 ));
         serviceProvider.getFileService().sendFile(args.get(0), containerRunnable.getOutputStream());
         serviceProvider.getFileService().deleteFile(args.get(0));

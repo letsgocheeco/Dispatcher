@@ -22,7 +22,7 @@ public class DeleteTask extends Task{
     @Override
     public void onSuccess(ContainerRunnable containerRunnable, List<String> args) {
         User user = serviceProvider.getAuthService().getUser(this.username);
-        user.deleteFileByName(args.get(1));
+        user.deleteFileByName(this.args.get(1));
         serviceProvider.getConfigService().saveConfig();
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
         if (clientRunnable == null) return;

@@ -16,7 +16,7 @@ public class ContainerRunnable implements Runnable {
     private final int port;
     private final ServiceProvider serviceProvider;
 
-    private boolean running;
+    private boolean running = true;
 
     private PrintWriter printWriter;
     private OutputStream outputStream;
@@ -49,6 +49,7 @@ public class ContainerRunnable implements Runnable {
             }
         } catch (IOException e) {
             logger.error("********Erreur de connexion avec le container*******");
+            this.end();
         }
     }
 
@@ -56,7 +57,8 @@ public class ContainerRunnable implements Runnable {
         if (serviceProvider.getTaskService().executeTask(this)) {
             logger.info("Execution d'un tache par le container {}", containerId);
             String receivedMessage = reader.readLine();
-            if (serviceProvider.getProtocols().executeProtocol(this, receivedMessage)) {
+            logger.info("Reponse du container {} : {}", containerId, receivedMessage);
+            if (receivedMessage != null & serviceProvider.getProtocols().executeProtocol(this, receivedMessage)) {
                 logger.info("Protocol du container executé");
             } else {
                 logger.info("Protocol du container non trouvé");
