@@ -14,10 +14,6 @@
     "login" : "floky237",
     "hashpass" : "$2a$12$/dCaB1/9UqyAUsNKKBMjzOtRofSmjAM.wHtpumpJLeFv87Xwukjte",
     "aesKey" : "mQE4I6YKHR4VxHnNtaMwmWeNRj/ZjtSdRJir4txVjJA=",
-    "files" : [ {
-      "fileName" : "retirer.png",
-      "containerId" : "CONTAINER-ID",
-      "octet" : 8706
-    } ]
+    "files" : [ ]
   } ]
 }
