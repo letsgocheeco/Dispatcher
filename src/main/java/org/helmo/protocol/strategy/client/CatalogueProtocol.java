@@ -26,7 +26,7 @@ public class CatalogueProtocol extends ClientProtocol{
         User user = serviceProvider.getAuthService().getUser(sender.getUsername());
         List<UserFile> userFile = user.getFiles();
         if (userFile.isEmpty()){
-            sendProtocol(sender, Protocols.MSG_EMPTY);
+            sender.sendProtocol(Protocols.MSG_EMPTY);
         } else {
             String protocol = Protocols.MSG_INVENTORY + " ";
 
@@ -34,7 +34,7 @@ public class CatalogueProtocol extends ClientProtocol{
                 protocol += String.format("%s#%d ", file.getFileName(), file.getOctet());
             }
 
-            sendProtocol(sender, protocol);
+            sender.sendProtocol(protocol);
         }
     }
 }

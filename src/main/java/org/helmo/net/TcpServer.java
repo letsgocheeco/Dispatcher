@@ -40,8 +40,4 @@ public class TcpServer {
             logger.error("********Erreur de lancement du serveur*******", e);
         }
     }
-
-    public void end() {
-        running = false;
-    }
 }

@@ -2,7 +2,6 @@ package org.helmo.service;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.helmo.model.User;
 
 import javax.crypto.*;
 import javax.crypto.spec.GCMParameterSpec;
@@ -11,6 +10,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.Base64;
+import java.util.List;
 
 public class FileService {
     private static final Logger logger = LogManager.getLogger(FileService.class);
@@ -27,7 +27,7 @@ public class FileService {
     /**
      * Reçoit le fichier du client et le chiffre
      */
-    public boolean receiveFile(InputStream input, String fileName, long fileSize, String userAESKey) {
+    public List<String> receiveFileAndCrypt(InputStream input, String fileName, long fileSize, String userAESKey) {
         SecretKey secretKey = decodeSecretKey(userAESKey);
         long currentOffset = 0;
         try {
@@ -47,11 +47,36 @@ public class FileService {
             logger.info("********Initialisation du chiffrement AES-GCM**********");
 
             //Lire et chiffrer le fichier
-            saveCryptFile(input, fileSize, hashedFileName, cipher, iv, currentOffset);
+            String contentHashFile = saveCryptFile(input, fileSize, hashedFileName, cipher, iv, currentOffset);
+
+            return List.of(hashedFileName, contentHashFile);
+        } catch(Exception ex) {
+            logger.error("Erreur d'enregistrement de fichier dans le repertoire temporaire", ex);
+            return null;
+        }
+    }
+
+
+    public boolean receiveFile(InputStream input, String fileName, long fileSize) {
+        int bytesReceived = 0;
+        BufferedOutputStream bosFile = null;
+
+        try {
+            byte[] buffer = new byte[DEFAULT_BUFFER];
+            bosFile = new BufferedOutputStream(new FileOutputStream(String.format("%s/%s", path, fileName)));
+            long currentOffset = 0;
+
+            while((currentOffset < fileSize) && ((bytesReceived = input.read(buffer)) > 0)) {
+                bosFile.write(buffer, 0, bytesReceived);
+                currentOffset += bytesReceived;
+            }
+            bosFile.flush();
+            bosFile.close();
 
             return true;
         } catch(Exception ex) {
-            logger.error("Erreur d'enregistrement de fichier dans le repertoire temporaire", ex);
+            logger.error("Erreur lors de la reception du fichier", ex);
+            if(bosFile != null) { try { bosFile.close(); } catch(Exception e) {} }
             return false;
         }
     }
@@ -59,7 +84,8 @@ public class FileService {
     /**
      * Enregistre le fichier chiffré dans le repertoire temporaire
      * */
-    private void saveCryptFile(InputStream input, long fileSize, String hashedFileName, Cipher cipher, byte[] iv, long currentOffset) throws IOException {
+    private String saveCryptFile(InputStream input, long fileSize, String hashedFileName, Cipher cipher, byte[] iv, long currentOffset) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA3-384");
         try (BufferedOutputStream bosFile = new BufferedOutputStream(new FileOutputStream(path + "/" + hashedFileName));
              CipherOutputStream cos = new CipherOutputStream(bosFile, cipher)){
             bosFile.write(iv); // Sauvegarder l'IV au début du fichier
@@ -67,12 +93,26 @@ public class FileService {
             int bytesRead;
             while ((currentOffset < fileSize) && (bytesRead = input.read(buffer)) > 0) {
                 cos.write(buffer, 0, bytesRead);
+                digest.update(buffer, 0, bytesRead); // Mets à jour l'empreinte
                 currentOffset += bytesRead;
             }
             logger.info("********Fichier bien enregistré.**********");
             cos.flush();
             bosFile.flush();
         }
+        //Retourne l'empreinte SHA3-384 en hexadécimal
+        return bytesToHex(digest.digest());
+    }
+
+    /**
+     * Convertie un tableau de bytes en chaine Hexadécimale pour l'empreinte du fichier
+     */
+    private String bytesToHex(byte[] bytes) {
+        StringBuilder hexString = new StringBuilder();
+        for (byte b : bytes) {
+            hexString.append(String.format("%02x", b));
+        }
+        return hexString.toString();
     }
 
     public boolean sendFile(String filename, OutputStream out) {
@@ -104,7 +144,6 @@ public class FileService {
      * Déchiffre le fichier du client
      */
     public boolean decryptFile(String fileName, String userAESKey) {
-        //TODO A revoir pour la gestion avec un Output Stream
         SecretKey secretKey = decodeSecretKey(userAESKey);
         try {
             // Hasher le nom du fichier pour retrouver le fichier chiffré
@@ -170,29 +209,97 @@ public class FileService {
     }
 
     /**
-     * Vérifie si le hash du fichier correspond à son original
+     * Vérifie que le fichier a été bien reçu sans être altéré durant la transmission
+     * @param encryptedInput : InputStream du fichier reçu
+     * @param expectedHash : Contenu hashé du fichier reçu
+     * @param userAESKey : Clé AES de l'utilisateur
+     * @return true si Oui, false si Non
      */
-    private boolean verifyHash(String originalName, String existingHashBase64) {
+    public boolean checkIntegrityReceivedFile(InputStream encryptedInput, String expectedHash, String userAESKey) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA3-384");
-            byte[] newHash = digest.digest(originalName.getBytes(StandardCharsets.UTF_8));
-            byte[] existingHash = Base64.getDecoder().decode(existingHashBase64); // Décodage du hash en bytes
+            SecretKey secretKey = decodeSecretKey(userAESKey);
+            // Lire l'IV (12 premiers octets)
+            byte[] iv = new byte[12];
+            encryptedInput.read(iv);
 
-            return MessageDigest.isEqual(newHash, existingHash);
-        } catch (NoSuchAlgorithmException e) {
-            logger.error("Erreur de décodage du nom de fichier hashé", e);
+            // Initialiser le déchiffrement AES-GCM
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(128, iv));
+
+            // Déchiffrer et calculer le SHA3-384
+            MessageDigest digest = MessageDigest.getInstance("SHA3-384");
+            try (CipherInputStream cis = new CipherInputStream(encryptedInput, cipher)) {
+                byte[] buffer = new byte[DEFAULT_BUFFER];
+                int bytesRead;
+                while ((bytesRead = cis.read(buffer)) != -1) {
+                    digest.update(buffer, 0, bytesRead);
+                }
+            }
+
+            // Convertir l'empreinte calculée en hexadécimal
+            String calculatedHash = bytesToHex(digest.digest());
+
+            // Comparer les empreintes
+            return calculatedHash.equalsIgnoreCase(expectedHash);
+
+        } catch (Exception ex) {
+            logger.error("Erreur lors de la vérification d'intégrité du fichier reçu", ex);
             return false;
         }
     }
 
     /**
-     * Hash le nom du fichier au format SHA3-384
+     * Hash le nom du fichier au format SHA3-384 et retourne une chaîne hexadécimale (uniquement lettres et chiffres).
      * @param fileName : Nom du fichier
+     * @return Hash SHA3-384 en hexadécimal
      */
-    private String hashFileNameSHA3(String fileName) throws NoSuchAlgorithmException {
+    public String hashFileNameSHA3(String fileName) throws NoSuchAlgorithmException {
         MessageDigest digest = MessageDigest.getInstance("SHA3-384");
         byte[] hash = digest.digest(fileName.getBytes());
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(hash); // Encodage Base64 URL safe
+
+        // Convertir en hexadécimal
+        StringBuilder hexString = new StringBuilder();
+        for (byte b : hash) {
+            hexString.append(String.format("%02x", b));
+        }
+
+        return hexString.toString(); // Retourne uniquement lettres et chiffres (0-9, a-f)
+    }
+
+    /**
+     * Supprime un fichier dans le répertoire spécifié.
+     * @param fileName Nom du fichier à supprimer.
+     * @return true si le fichier a été supprimé avec succès, false sinon.
+     */
+    public boolean deleteFile(String fileName) {
+        File file = new File(path + "/" + fileName);
+        if (file.exists()) {
+            if (file.delete()) {
+                logger.info("Fichier supprimé avec succès : " + fileName);
+                return true;
+            } else {
+                logger.error("Échec de la suppression du fichier : " + fileName);
+                return false;
+            }
+        } else {
+            logger.warn("Fichier introuvable : " + fileName);
+            return false;
+        }
+    }
+
+    /**
+     * Retourne la taille d'un fichier en octets.
+     * @param fileName Nom du fichier.
+     * @return Taille du fichier en octets, ou -1 si le fichier n'existe pas.
+     */
+    public long getFileSize(String fileName) {
+        File file = new File(path + "/" + fileName);
+        if (file.exists() && file.isFile()) {
+            return file.length();
+        } else {
+            logger.warn("Impossible de récupérer la taille, fichier introuvable : " + fileName);
+            return -1;
+        }
     }
 
 }

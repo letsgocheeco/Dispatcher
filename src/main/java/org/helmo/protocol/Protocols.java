@@ -67,7 +67,7 @@ public class Protocols {
                 new DeleteErrorProtocol(serviceProvider, "DELETE_ERROR"),
                 new GetOkProtocol(serviceProvider, "GET_OK" + ER_ESP + ER_INFO_FICHIER),
                 new GetErrorProtocol(serviceProvider, "GET_ERROR"),
-                new AliveProtocol(serviceProvider, "ALIVE" + ER_ESP + ER_DOMAINE + ER_ESP + ER_PORT)
+                new AliveProtocol(serviceProvider, "ALIVE" + ER_ESP + ER_DOMAINE + ER_ESP + ER_PORT + ER_EOL)
         );
     }
 

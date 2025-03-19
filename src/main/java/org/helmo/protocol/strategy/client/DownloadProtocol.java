@@ -3,10 +3,11 @@ package org.helmo.protocol.strategy.client;
 import org.helmo.model.UserFile;
 import org.helmo.protocol.Protocols;
 import org.helmo.service.ServiceProvider;
+import org.helmo.service.task.TaskService;
 import org.helmo.thread.ClientRunnable;
 
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
-import java.util.Map;
 
 public class DownloadProtocol extends ClientProtocol{
     /**
@@ -22,22 +23,27 @@ public class DownloadProtocol extends ClientProtocol{
     @Override
     protected void handleExecute(ClientRunnable sender, List<String> args) {
         if (!sender.isAuth()) return;
-
-        //TODO
         var user = serviceProvider.getAuthService().getUser(sender.getUsername());
-        var giveUserfile = user.getFilebyName(args.get(0));
-
-        if(giveUserfile.isEmpty()){
-            sendProtocol(sender, Protocols.MSG_DOWNLOAD_ERROR);
-        }else{
-            UserFile userFile = giveUserfile.get();
-            var fileService = serviceProvider.getFileService();
-            if(fileService.decryptFile(args.get(0), user.getAesKey())){
-                sendProtocol(sender, Protocols.MSG_DOWNLOAD_OK, Map.of(
-                        "nomfichier", args.get(0),
-                        "taille", userFile.getFileName()
-                ));
+        var giveUserFile = user.getFilebyName(args.get(0));
+        if(giveUserFile.isEmpty()){
+            sender.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
+            return;
+        }
+        UserFile userFile = giveUserFile.get();
+        try {
+            String hashFileName = serviceProvider.getFileService().hashFileNameSHA3(args.get(0));
+            if (!serviceProvider
+                    .getTaskService()
+                    .addTask(
+                            TaskService.TASK_GET_TYPE,
+                            sender.getUsername(),
+                            List.of(hashFileName, args.get(0)),
+                            userFile.getContainerId()
+                    )){
+                sender.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
             }
+        } catch (NoSuchAlgorithmException e) {
+            sender.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
         }
     }
 }

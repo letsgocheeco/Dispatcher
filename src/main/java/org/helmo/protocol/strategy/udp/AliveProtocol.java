@@ -18,6 +18,6 @@ public class AliveProtocol extends UdpProtocol{
 
     @Override
     protected void handleExecute(UdpListenerRunnable sender, List<String> args) {
-        //TODO
+        serviceProvider.getContainerService().startContainer(args.get(0), sender.getSenderIp(), Integer.parseInt(args.get(1)));
     }
 }
