@@ -21,11 +21,11 @@ public class PostTask extends Task {
          /*
          TODO
                 HASH_CONTENUFICHIER
-                GENERER UN CLE DE CHIFFREMENT
+                GENERER UN CLE DE CHIFFREMENT   -----> C'est fait il est dans 'args.get(4)'
          */
         containerRunnable.sendProtocol(Protocols.MSG_POST,
                 Map.of("infofichier",
-                        args.get(0) + " " + args.get(1) + " " + "HASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENUHASHCONTENU"
+                        args.get(0) + " " + args.get(1) + " " + args.get(4)
                 ));
         serviceProvider.getFileService().sendFile(args.get(0), containerRunnable.getOutputStream());
         serviceProvider.getFileService().deleteFile(args.get(0));

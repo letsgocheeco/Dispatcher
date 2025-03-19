@@ -30,7 +30,9 @@ public class UploadProtocol extends ClientProtocol{
         String fileName = args.get(0);
         User user = serviceProvider.getAuthService().getUser(sender.getUsername());
         long octet = Long.parseLong(args.get(1));
-        String hashFileName = fileService.receiveFileAndCrypt(sender.getInputStream(), fileName, octet, user.getAesKey());
+        List<String> fileInfos = fileService.receiveFileAndCrypt(sender.getInputStream(), fileName, octet, user.getAesKey());
+        String hashFileName = fileInfos.get(0);
+        String contentHashFile = fileInfos.get(1);
         if (hashFileName == null){
             sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
             return;
@@ -41,7 +43,7 @@ public class UploadProtocol extends ClientProtocol{
                 .addTask(
                         TaskService.TASK_POST_TYPE,
                         sender.getUsername(),
-                        List.of(hashFileName, String.valueOf(hashOctet), fileName, String.valueOf(octet))
+                        List.of(hashFileName, String.valueOf(hashOctet), fileName, String.valueOf(octet), contentHashFile)
                 )){
             sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
         }

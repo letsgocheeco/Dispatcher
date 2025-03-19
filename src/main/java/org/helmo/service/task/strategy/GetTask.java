@@ -25,16 +25,20 @@ public class GetTask extends Task {
         Logger.getAnonymousLogger().info("test");
         String hashFileName = args.get(0);
         long hashOctet = Long.parseLong(args.get(1));
+
+        var fileService = serviceProvider.getFileService();
+        var inputStream = containerRunnable.getInputStream();
+        fileService.receiveFile(containerRunnable.getInputStream(), hashFileName, hashOctet);
+        User user = serviceProvider.getAuthService().getUser(this.username);
         /*
-         TODO
+         TODO  -----> [Finalisation en attente car InputStream reçu est une ressource consommable
+                et donc ne peut t'être utiliser qu'une seule fois.]
                 HASH_CONTENUFICHIER (hashContent)
                 VERIFIER LE FICHIER AVEC LA CLE DE CHIFFREMENT RECU
                 String hashContent = args.get(2);
-         */
 
-        var fileService = serviceProvider.getFileService();
-        fileService.receiveFile(containerRunnable.getInputStream(), hashFileName, hashOctet);
-        User user = serviceProvider.getAuthService().getUser(this.username);
+                C'est relié au Download
+         */
 
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
         Logger.getAnonymousLogger().info("test1");
