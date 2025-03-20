@@ -31,12 +31,12 @@ public class UploadProtocol extends ClientProtocol{
         User user = serviceProvider.getAuthService().getUser(sender.getUsername());
         long octet = Long.parseLong(args.get(1));
         List<String> fileInfos = fileService.receiveFileAndCrypt(sender.getInputStream(), fileName, octet, user.getAesKey());
-        String hashFileName = fileInfos.get(0);
-        String contentHashFile = fileInfos.get(1);
-        if (hashFileName == null){
+        if (fileInfos == null){
             sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
             return;
         }
+        String hashFileName = fileInfos.get(0);
+        String contentHashFile = fileInfos.get(1);
         long hashOctet = fileService.getFileSize(hashFileName);
         if (!serviceProvider
                 .getTaskService()
