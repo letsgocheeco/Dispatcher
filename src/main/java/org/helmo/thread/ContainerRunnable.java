@@ -59,7 +59,10 @@ public class ContainerRunnable implements Runnable {
             String receivedMessage = reader.readLine();
             logger.info("Reponse du container {} : {}", containerId, receivedMessage);
 
-            if (receivedMessage == null) return;
+            if (receivedMessage == null) {
+                logger.info("Erreur de la réponse du container {}", containerId);
+                return;
+            }
 
             if (serviceProvider.getProtocols().executeProtocol(this, receivedMessage)) {
                 logger.info("Protocol du container executé");
