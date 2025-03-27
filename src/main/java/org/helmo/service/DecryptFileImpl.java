@@ -36,29 +36,10 @@ public class DecryptFileImpl implements DecryptFile {
         try {
             // Sauvegarder le fichier chiffré reçu
             savefile(encryptedInput, expectedHash, sizeFile);
-            // Lire le fichier chiffré et vérifier l'intégrité
-            boolean isValid = verifyFileIntegrity(pathHashFile, expectedHash, userAESKey);
+
             File encryptedFile = new File(pathHashFile);
-            // Déchiffrer le fichier et le sauvegarder
-            try (OutputStream fileOutput = new FileOutputStream(pathOrginalFile);
-                 InputStream fileInput = new FileInputStream(encryptedFile)) {
-                decryptFile(fileInput, fileOutput, userAESKey);
-                logger.info("Fichier reçu et déchiffré avec succès !");
-            }
 
-//            if (isValid) {
-//                File encryptedFile = new File(pathHashFile);
-//                // Déchiffrer le fichier et le sauvegarder
-//                try (OutputStream fileOutput = new FileOutputStream(pathOrginalFile);
-//                    InputStream fileInput = new FileInputStream(encryptedFile)) {
-//                    decryptFile(fileInput, fileOutput, userAESKey);
-//                }
-//                logger.info("Fichier reçu et déchiffré avec succès !");
-//            } else {
-//                logger.error("L'intégrité du fichier a échoué !");
-//            }
-
-            return true;
+            return decryptFile(encryptedFile, pathOrginalFile, userAESKey);
 
         } catch (Exception ex) {
             logger.error("Une erreur s'est produit durant le processus de verification du fichier", ex);
@@ -66,54 +47,28 @@ public class DecryptFileImpl implements DecryptFile {
         }
     }
 
-    private boolean verifyFileIntegrity(String pathHashFile, String expectedHash, String userAESKey) {
-        File encryptedFile = new File(pathHashFile);
-        try (FileInputStream fileInput = new FileInputStream(encryptedFile)) {
-            // Lire l'IV (12 octets)
-            byte[] iv = new byte[12];
-            if (fileInput.read(iv) != iv.length) {
-                throw new IOException("Impossible de lire correctement l'IV.");
-            }
-            // Lire le reste du fichier (Données chiffrées + Tag)
-            byte[] encryptedData = fileInput.readAllBytes();
-            // Initialiser le déchiffrement AES-GCM
-            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-            cipher.init(Cipher.DECRYPT_MODE, decodeSecretKey(userAESKey), new GCMParameterSpec(128, iv));
-            // Déchiffrer avec `doFinal()` pour forcer la vérification du Tag
-            byte[] decryptedData = cipher.doFinal(encryptedData);
-            // Vérifier l'intégrité via SHA3-384
-            MessageDigest digest = MessageDigest.getInstance("SHA3-384");
-            byte[] calculatedHash = digest.digest(decryptedData);
-            return bytesToHex(calculatedHash).equalsIgnoreCase(expectedHash);
-
-        } catch (AEADBadTagException e) {
-            logger.error("Échec de l'authentification AES-GCM : le fichier a été altéré.", e);
-            return false;
-        } catch (Exception e) {
-            logger.error("Erreur lors de la vérification d'intégrité du fichier reçu", e);
-            return false;
-        }
-    }
-
-    public void decryptFile(InputStream encryptedInput, OutputStream outputFile, String userAESKey){
-        try {
+    public boolean decryptFile(File encryptedFile, String pathOrginalFile, String userAESKey){
+        try(OutputStream fileOutput = new FileOutputStream(pathOrginalFile);
+            InputStream fileInput = new FileInputStream(encryptedFile))  {
             SecretKey secretKey = decodeSecretKey(userAESKey);
             // Lire l'IV (les 12 premiers octets)
             byte[] iv = new byte[12];
-            if (encryptedInput.read(iv) != iv.length) {
+            if (fileInput.read(iv) != iv.length) {
                 throw new IOException("Impossible de lire correctement l'IV");
             }
             // Lire le reste du fichier (Données chiffrées + Tag)
-            byte[] encryptedData = encryptedInput.readAllBytes();
+            byte[] encryptedData = fileInput.readAllBytes();
             // Initialiser AES-GCM pour le déchiffrement
             Cipher cipher = Cipher.getInstance(AES_TRANSFORMATION);
             cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(128, iv));
             // Déchiffrer
             byte[] decryptedData = cipher.doFinal(encryptedData);
             // Sauvegarde du fichier déchiffré
-            outputFile.write(decryptedData);
+            fileOutput.write(decryptedData);
+            return true;
         } catch (Exception e) {
             logger.error("Erreur lors du déchiffrage du fichier reçu", e);
+            return false;
         }
     }
 
@@ -144,13 +99,5 @@ public class DecryptFileImpl implements DecryptFile {
     private SecretKey decodeSecretKey(String userAESKey) {
         byte[] decodedKey = Base64.getDecoder().decode(userAESKey);
         return new SecretKeySpec(decodedKey, "AES");
-    }
-
-    private String bytesToHex(byte[] bytes) {
-        StringBuilder sb = new StringBuilder();
-        for (byte b : bytes) {
-            sb.append(String.format("%02x", b));
-        }
-        return sb.toString();
     }
 }

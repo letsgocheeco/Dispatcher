@@ -14,7 +14,11 @@
     "login" : "floky237",
     "hashpass" : "$2a$12$/dCaB1/9UqyAUsNKKBMjzOtRofSmjAM.wHtpumpJLeFv87Xwukjte",
     "aesKey" : "mQE4I6YKHR4VxHnNtaMwmWeNRj/ZjtSdRJir4txVjJA=",
-    "files" : [ ]
+    "files" : [ {
+      "fileName" : "oeil.png",
+      "containerId" : "domain1",
+      "octet" : 15197
+    } ]
   }, {
     "login" : "evita",
     "hashpass" : "$2a$12$KwAIsS9W5.i0cC3pyak.H.D833RlZxxR.Rr6w5O10n42.aRhdIpae",
