@@ -29,7 +29,6 @@ public class FileService {
      */
     public List<String> receiveFileAndCrypt(InputStream input, String fileName, long fileSize, String userAESKey) {
         SecretKey secretKey = decodeSecretKey(userAESKey);
-        long currentOffset = 0;
         try {
             //Hasher le nom du fichier en SHA3-384
             String hashedFileName = hashFileNameSHA3(fileName);
@@ -47,7 +46,7 @@ public class FileService {
             logger.info("********Initialisation du chiffrement AES-GCM**********");
 
             //Lire et chiffrer le fichier
-            String contentHashFile = saveCryptFile(input, fileSize, hashedFileName, cipher, iv, currentOffset);
+            String contentHashFile = saveCryptFile(input, fileSize, hashedFileName, cipher, iv);
 
             return List.of(hashedFileName, contentHashFile);
         } catch(Exception ex) {
@@ -56,51 +55,40 @@ public class FileService {
         }
     }
 
-
-    public boolean receiveFile(InputStream input, String fileName, long fileSize) {
-        int bytesReceived = 0;
-        BufferedOutputStream bosFile = null;
-
-        try {
-            byte[] buffer = new byte[DEFAULT_BUFFER];
-            bosFile = new BufferedOutputStream(new FileOutputStream(String.format("%s/%s", path, fileName)));
-            long currentOffset = 0;
-
-            while((currentOffset < fileSize) && ((bytesReceived = input.read(buffer)) > 0)) {
-                bosFile.write(buffer, 0, bytesReceived);
-                currentOffset += bytesReceived;
-            }
-            bosFile.flush();
-            bosFile.close();
-
-            return true;
-        } catch(Exception ex) {
-            logger.error("Erreur lors de la reception du fichier", ex);
-            if(bosFile != null) { try { bosFile.close(); } catch(Exception e) {} }
-            return false;
-        }
-    }
-
     /**
      * Enregistre le fichier chiffré dans le repertoire temporaire
      * */
-    private String saveCryptFile(InputStream input, long fileSize, String hashedFileName, Cipher cipher, byte[] iv, long currentOffset) throws Exception {
+    private String saveCryptFile(InputStream input, long fileSize, String hashedFileName, Cipher cipher, byte[] iv) throws Exception {
+        long currentOffset = 0;
         MessageDigest digest = MessageDigest.getInstance("SHA3-384");
+
         try (BufferedOutputStream bosFile = new BufferedOutputStream(new FileOutputStream(path + "/" + hashedFileName));
-             CipherOutputStream cos = new CipherOutputStream(bosFile, cipher)){
-            bosFile.write(iv); // Sauvegarder l'IV au début du fichier
-            byte[] buffer = new byte[DEFAULT_BUFFER];
+             CipherOutputStream cos = new CipherOutputStream(bosFile, cipher)) {
+
+            // Écriture de l'IV au début du fichier
+            bosFile.write(iv);
+
+            byte[] buffer = new byte[DEFAULT_BUFFER]; // DEFAULT_BUFFER = 4096 ou 8192 octets
             int bytesRead;
+
             while ((currentOffset < fileSize) && (bytesRead = input.read(buffer)) > 0) {
-                cos.write(buffer, 0, bytesRead);
-                digest.update(buffer, 0, bytesRead); // Mets à jour l'empreinte
+                cos.write(buffer, 0, bytesRead); // Chiffrement
                 currentOffset += bytesRead;
             }
-            logger.info("********Fichier bien enregistré.**********");
+
             cos.flush();
-            bosFile.flush();
+            cos.close(); // Ferme et génère le tag GCM final
+
+            // Lire et hasher le fichier chiffré (IV + Données chiffrées + Tag)
+            try (FileInputStream fis = new FileInputStream(path + "/" + hashedFileName)) {
+                byte[] fileBuffer = new byte[DEFAULT_BUFFER];
+                while ((bytesRead = fis.read(fileBuffer)) != -1) {
+                    digest.update(fileBuffer, 0, bytesRead);
+                }
+            }
         }
-        //Retourne l'empreinte SHA3-384 en hexadécimal
+
+        // Retourne l'empreinte SHA3-384 en hexadécimal
         return bytesToHex(digest.digest());
     }
 
@@ -141,96 +129,6 @@ public class FileService {
     }
 
     /**
-     * Déchiffre le fichier du client
-     */
-    public boolean decryptFile(String fileName, String userAESKey) {
-        SecretKey secretKey = decodeSecretKey(userAESKey);
-        try {
-            // Hasher le nom du fichier pour retrouver le fichier chiffré
-            String hashedFileName = hashFileNameSHA3(fileName);
-            File encryptedFile = new File(path + "/" + hashedFileName);
-
-            if (!encryptedFile.exists()) {
-                logger.error("Fichier chiffré non trouvé !");
-                return false;
-            }
-
-            decryptProcess(fileName, encryptedFile, secretKey);
-
-            return true;
-        } catch (Exception ex) {
-            logger.error("Erreur d'envoi de fichier", ex);
-            return false;
-        }
-    }
-
-    /**
-     * Initie le processus de déchiffrement du fichier
-     * @param fileName
-     * @param encryptedFile
-     * @param secretKey
-     */
-    private void decryptProcess(String fileName, File encryptedFile, SecretKey secretKey) throws IOException {
-        try (FileInputStream fis = new FileInputStream(encryptedFile);
-             BufferedInputStream bis = new BufferedInputStream(fis)) {
-
-            // Lire l'IV (les 12 premiers octets)
-            byte[] iv = new byte[12];
-            if (bis.read(iv) != 12) {
-                throw new IOException("Impossible de lire l'IV !");
-            }
-
-            logger.info("IV utilisé pour le déchiffrement : " + Base64.getEncoder().encodeToString(iv));
-
-            // Initialiser le déchiffrement AES-GCM
-            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(128, iv));
-
-            // Lire et déchiffrer les données
-            try (CipherInputStream cis = new CipherInputStream(bis, cipher);
-                 FileOutputStream fos = new FileOutputStream(path + "/" + fileName);
-                 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
-
-                byte[] buffer = new byte[8192];
-                int bytesRead;
-                while ((bytesRead = cis.read(buffer)) != -1) {
-                    bos.write(buffer, 0, bytesRead);
-                }
-                bos.flush();
-            }
-        } catch (Exception e) {
-            logger.error("Erreur d'intégrité ! Données corrompues ou clé/IV incorrects !");
-        }
-    }
-//    private void decryptProcess(String fileName, File encryptedFile, SecretKey secretKey) throws IOException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException {
-//        try (FileInputStream fis = new FileInputStream(encryptedFile);
-//             BufferedInputStream bis = new BufferedInputStream(fis)) {
-//            // Lire l'IV (les 12 premiers octets)
-//            byte[] iv = new byte[12];
-//            if (bis.read(iv) != 12) {
-//                logger.error("Impossible de lire l'IV !");
-//            }
-//
-//            // Initialiser le déchiffrement AES-GCM avec cet IV
-//            Cipher cipher = Cipher.getInstance(AES_TRANSFORMATION);
-//            cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH, iv));
-//
-//            // Déchiffrer et sauvegarder le fichier
-//            try (CipherInputStream cis = new CipherInputStream(bis, cipher);
-//                 FileOutputStream fos = new FileOutputStream(path + "/" + fileName);
-//                 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
-//
-//                byte[] buffer = new byte[DEFAULT_BUFFER];
-//                int bytesRead;
-//                while ((bytesRead = cis.read(buffer)) > 0) {
-//                    bos.write(buffer, 0, bytesRead);
-//                }
-//                bos.flush();
-//            }
-//        }
-//    }
-
-    /**
      * Retourne un objet SecretKey à partir de la clé AES du user
      * @param userAESKey Clé AES du client
      * @return Instance de l'objet SecretKey
@@ -238,46 +136,6 @@ public class FileService {
     private SecretKey decodeSecretKey(String userAESKey) {
         byte[] decodedKey = Base64.getDecoder().decode(userAESKey);
         return new SecretKeySpec(decodedKey, "AES");
-    }
-
-    /**
-     * Vérifie que le fichier a été bien reçu sans être altéré durant la transmission
-     * @param encryptedInput : InputStream du fichier reçu
-     * @param expectedHash : Contenu hashé du fichier reçu
-     * @param userAESKey : Clé AES de l'utilisateur
-     * @return true si Oui, false si Non
-     */
-    public boolean checkIntegrityReceivedFile(InputStream encryptedInput, String expectedHash, String userAESKey) {
-        try {
-            SecretKey secretKey = decodeSecretKey(userAESKey);
-            // Lire l'IV (12 premiers octets)
-            byte[] iv = new byte[12];
-            encryptedInput.read(iv);
-
-            // Initialiser le déchiffrement AES-GCM
-            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(128, iv));
-
-            // Déchiffrer et calculer le SHA3-384
-            MessageDigest digest = MessageDigest.getInstance("SHA3-384");
-            try (CipherInputStream cis = new CipherInputStream(encryptedInput, cipher)) {
-                byte[] buffer = new byte[DEFAULT_BUFFER];
-                int bytesRead;
-                while ((bytesRead = cis.read(buffer)) != -1) {
-                    digest.update(buffer, 0, bytesRead);
-                }
-            }
-
-            // Convertir l'empreinte calculée en hexadécimal
-            String calculatedHash = bytesToHex(digest.digest());
-
-            // Comparer les empreintes
-            return calculatedHash.equalsIgnoreCase(expectedHash);
-
-        } catch (Exception ex) {
-            logger.error("Erreur lors de la vérification d'intégrité du fichier reçu", ex);
-            return false;
-        }
     }
 
     /**
@@ -332,6 +190,10 @@ public class FileService {
             logger.warn("Impossible de récupérer la taille, fichier introuvable : " + fileName);
             return -1;
         }
+    }
+
+    public DecryptFile getDecryptFileService(){
+        return new DecryptFileImpl(this.path);
     }
 
 }

@@ -25,35 +25,27 @@ public class GetTask extends Task {
         Logger.getAnonymousLogger().info("test");
         String hashFileName = args.get(0);
         long hashOctet = Long.parseLong(args.get(1));
-
+        String fileName = this.args.get(1);
         var fileService = serviceProvider.getFileService();
         var inputStream = containerRunnable.getInputStream();
-        fileService.receiveFile(containerRunnable.getInputStream(), hashFileName, hashOctet);
         User user = serviceProvider.getAuthService().getUser(this.username);
-        /*
-         TODO  -----> [Finalisation en attente car InputStream reçu est une ressource consommable
-                et donc ne peut t'être utiliser qu'une seule fois.]
-                HASH_CONTENUFICHIER (hashContent)
-                VERIFIER LE FICHIER AVEC LA CLE DE CHIFFREMENT RECU
-                String hashContent = args.get(2);
-
-                C'est relié au Download
-         */
 
         ClientRunnable clientRunnable = serviceProvider.getClientService().getClient(username);
         Logger.getAnonymousLogger().info("test1");
         if (clientRunnable != null) {
             Logger.getAnonymousLogger().info("test2");
-            String fileName = this.args.get(1);
-            if (fileService.decryptFile(fileName, user.getAesKey())) {
+            var decryptFileService = fileService.getDecryptFileService();
+            if(decryptFileService.decryptProcess(inputStream, hashFileName, fileName, user.getAesKey(), hashOctet)){
                 Logger.getAnonymousLogger().info("test3");
                 clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_OK, Map.of(
                         "nomfichier", fileName,
-                        "taille", String.valueOf(fileService.getFileSize(fileName))
-                ));
+                        "taille", String.valueOf(fileService.getFileSize(fileName))));
                 fileService.sendFile(fileName, clientRunnable.getOutputStream());
+                fileService.deleteFile(hashFileName);
                 fileService.deleteFile(fileName);
                 Logger.getAnonymousLogger().info("test5");
+            }else {
+                clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
             }
         }
         fileService.deleteFile(hashFileName);
