@@ -8,13 +8,14 @@ import org.helmo.service.task.strategy.Task;
 import org.helmo.thread.ContainerRunnable;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class TaskService {
     public static final String TASK_POST_TYPE = "POST";
     public static final String TASK_DELETE_TYPE = "DELETE";
     public static final String TASK_GET_TYPE = "GET";
 
-    private final List<Task> tasks = Collections.synchronizedList(new ArrayList<>());
+    private final Queue<Task> tasks = new ConcurrentLinkedQueue<>();
     private final ServiceProvider serviceProvider;
 
     public TaskService(ServiceProvider serviceProvider) {
@@ -48,15 +49,14 @@ public class TaskService {
     }
 
     public void onReceiveResult(ContainerRunnable container, boolean isSuccess, List<String> args) {
-        for (int i = 0; i < tasks.size(); i++) {
-            Task task = tasks.get(i);
+        for (Task task : tasks) {
             if (task.getContainerId().equals(container.getContainerId())) {
                 if (isSuccess) {
                     task.onSuccess(container, args);
                 } else {
                     task.onError();
                 }
-                tasks.remove(i);
+                tasks.remove(task);
                 return;
             }
         }

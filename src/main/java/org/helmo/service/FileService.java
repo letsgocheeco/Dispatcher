@@ -170,33 +170,65 @@ public class FileService {
      * @param encryptedFile
      * @param secretKey
      */
-    private void decryptProcess(String fileName, File encryptedFile, SecretKey secretKey) throws IOException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException {
+    private void decryptProcess(String fileName, File encryptedFile, SecretKey secretKey) throws IOException {
         try (FileInputStream fis = new FileInputStream(encryptedFile);
              BufferedInputStream bis = new BufferedInputStream(fis)) {
+
             // Lire l'IV (les 12 premiers octets)
             byte[] iv = new byte[12];
             if (bis.read(iv) != 12) {
-                logger.error("Impossible de lire l'IV !");
+                throw new IOException("Impossible de lire l'IV !");
             }
 
-            // Initialiser le déchiffrement AES-GCM avec cet IV
-            Cipher cipher = Cipher.getInstance(AES_TRANSFORMATION);
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH, iv));
+            logger.info("IV utilisé pour le déchiffrement : " + Base64.getEncoder().encodeToString(iv));
 
-            // Déchiffrer et sauvegarder le fichier
+            // Initialiser le déchiffrement AES-GCM
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(128, iv));
+
+            // Lire et déchiffrer les données
             try (CipherInputStream cis = new CipherInputStream(bis, cipher);
                  FileOutputStream fos = new FileOutputStream(path + "/" + fileName);
                  BufferedOutputStream bos = new BufferedOutputStream(fos)) {
 
-                byte[] buffer = new byte[DEFAULT_BUFFER];
+                byte[] buffer = new byte[8192];
                 int bytesRead;
-                while ((bytesRead = cis.read(buffer)) > 0) {
+                while ((bytesRead = cis.read(buffer)) != -1) {
                     bos.write(buffer, 0, bytesRead);
                 }
                 bos.flush();
             }
+        } catch (Exception e) {
+            logger.error("Erreur d'intégrité ! Données corrompues ou clé/IV incorrects !");
         }
     }
+//    private void decryptProcess(String fileName, File encryptedFile, SecretKey secretKey) throws IOException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException {
+//        try (FileInputStream fis = new FileInputStream(encryptedFile);
+//             BufferedInputStream bis = new BufferedInputStream(fis)) {
+//            // Lire l'IV (les 12 premiers octets)
+//            byte[] iv = new byte[12];
+//            if (bis.read(iv) != 12) {
+//                logger.error("Impossible de lire l'IV !");
+//            }
+//
+//            // Initialiser le déchiffrement AES-GCM avec cet IV
+//            Cipher cipher = Cipher.getInstance(AES_TRANSFORMATION);
+//            cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH, iv));
+//
+//            // Déchiffrer et sauvegarder le fichier
+//            try (CipherInputStream cis = new CipherInputStream(bis, cipher);
+//                 FileOutputStream fos = new FileOutputStream(path + "/" + fileName);
+//                 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
+//
+//                byte[] buffer = new byte[DEFAULT_BUFFER];
+//                int bytesRead;
+//                while ((bytesRead = cis.read(buffer)) > 0) {
+//                    bos.write(buffer, 0, bytesRead);
+//                }
+//                bos.flush();
+//            }
+//        }
+//    }
 
     /**
      * Retourne un objet SecretKey à partir de la clé AES du user
