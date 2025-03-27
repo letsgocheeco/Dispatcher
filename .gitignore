@@ -101,6 +101,7 @@ atlassian-ide-plugin.xml
 # Logs
 # ----
 /*.log
+/logs
 
 # Thread dumps for troubleshooting
 *.threaddump
