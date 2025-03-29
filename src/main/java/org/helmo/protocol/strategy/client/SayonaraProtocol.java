@@ -5,7 +5,7 @@ import org.helmo.thread.ClientRunnable;
 
 import java.util.List;
 
-public class SayonaraProtocol extends ClientProtocol{
+public class SayonaraProtocol extends ClientProtocol {
     /**
      * Constructeur qui prend la regex pour identifier le protocole.
      *

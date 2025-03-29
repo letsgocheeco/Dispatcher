@@ -47,10 +47,9 @@ public class AuthService {
     }
 
 
-
-    public boolean register(String username, String password){
+    public boolean register(String username, String password) {
         User user = configService.getConfig().getUserByUsername(username);
-        if (user != null){
+        if (user != null) {
             return false;
         }
         String hash = this.hashPassword(password);
@@ -58,7 +57,7 @@ public class AuthService {
         try {
             aes = this.generateAESKey();
         } catch (NoSuchAlgorithmException e) {
-           return false;
+            return false;
         }
         User newUser = new User(username, hash, aes);
         configService.getConfig().addUser(newUser);
@@ -66,15 +65,15 @@ public class AuthService {
         return true;
     }
 
-    public boolean login(String username, String password){
+    public boolean login(String username, String password) {
         User user = configService.getConfig().getUserByUsername(username);
-        if (user == null){
+        if (user == null) {
             return false;
         }
         return this.checkPassword(password, user.getHashpass());
     }
 
-    public User getUser(String username){
+    public User getUser(String username) {
         return configService.getConfig().getUserByUsername(username);
     }
 }

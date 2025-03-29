@@ -5,7 +5,7 @@ import org.helmo.thread.ContainerRunnable;
 
 import java.util.List;
 
-public class DeleteOkProtocol extends ContainerProtocol{
+public class DeleteOkProtocol extends ContainerProtocol {
 
     /**
      * Constructeur qui prend la regex pour identifier le protocole.

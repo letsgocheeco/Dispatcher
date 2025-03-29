@@ -9,7 +9,7 @@ import org.helmo.thread.ClientRunnable;
 
 import java.util.List;
 
-public class UploadProtocol extends ClientProtocol{
+public class UploadProtocol extends ClientProtocol {
     private final FileService fileService;
 
     /**
@@ -27,11 +27,12 @@ public class UploadProtocol extends ClientProtocol{
     @Override
     protected void handleExecute(ClientRunnable sender, List<String> args) {
         if (!sender.isAuth()) return;
-        String fileName = args.get(0);
+        String fileName = sender.getUsername() + "." + args.get(0);
         User user = serviceProvider.getAuthService().getUser(sender.getUsername());
+        fileName = user.getAvailableFileName(fileName);
         long octet = Long.parseLong(args.get(1));
         List<String> fileInfos = fileService.receiveFileAndCrypt(sender.getInputStream(), fileName, octet, user.getAesKey());
-        if (fileInfos == null){
+        if (fileInfos == null) {
             sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
             return;
         }
@@ -44,11 +45,11 @@ public class UploadProtocol extends ClientProtocol{
                         TaskService.TASK_POST_TYPE,
                         sender.getUsername(),
                         List.of(hashFileName, String.valueOf(hashOctet), fileName, String.valueOf(octet), contentHashFile)
-                )){
+                )) {
+            fileService.deleteFile(hashFileName);
             sender.sendProtocol(Protocols.MSG_UPLOAD_ERROR);
         }
     }
-
 
 
 }

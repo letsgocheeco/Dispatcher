@@ -9,8 +9,6 @@ import org.helmo.service.*;
 import org.helmo.service.task.TaskService;
 import org.helmo.thread.UdpListenerRunnable;
 
-import java.io.IOException;
-
 
 public class Program {
 
@@ -18,7 +16,7 @@ public class Program {
     private static final Logger logger = LogManager.getLogger(Program.class);
 
 
-    public static void main(String[] args){
+    public static void main(String[] args) {
         ConfigService configService = new ConfigService();
         Config config = configService.getConfig();
         AuthService authService = new AuthService(configService);
@@ -36,10 +34,10 @@ public class Program {
         UdpListenerRunnable listener = new UdpListenerRunnable(config.getMulticastAddress(), config.getMulticastPort(), config.getNetworkInterface(), protocols);
         Thread listenerThread = new Thread(listener);
         listenerThread.start();
-        
+
         TcpServer tcpServer = new TcpServer(config.getUnicastPort(), clientService);
         tcpServer.start();
     }
 
-    
+
 }

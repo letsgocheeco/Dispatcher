@@ -7,9 +7,8 @@ import org.helmo.service.ServiceProvider;
 import org.helmo.thread.ClientRunnable;
 
 import java.util.List;
-import java.util.Map;
 
-public class CatalogueProtocol extends ClientProtocol{
+public class CatalogueProtocol extends ClientProtocol {
     /**
      * Constructeur qui prend la regex pour identifier le protocole.
      *
@@ -25,8 +24,8 @@ public class CatalogueProtocol extends ClientProtocol{
         if (!sender.isAuth()) return;
         User user = serviceProvider.getAuthService().getUser(sender.getUsername());
         List<UserFile> userFile = user.getFiles();
-        if (userFile.isEmpty()){
-            sender.sendProtocol(Protocols.MSG_EMPTY);
+        if (userFile.isEmpty()) {
+            sender.sendProtocol(Protocols.MSG_INVENTORY);
         } else {
             String protocol = Protocols.MSG_INVENTORY + " ";
 

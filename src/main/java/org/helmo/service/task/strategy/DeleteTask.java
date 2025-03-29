@@ -9,7 +9,7 @@ import org.helmo.thread.ContainerRunnable;
 import java.util.List;
 import java.util.Map;
 
-public class DeleteTask extends Task{
+public class DeleteTask extends Task {
     public DeleteTask(ServiceProvider serviceProvider, String username, String containerId, List<String> args) {
         super(serviceProvider, username, containerId, args);
     }

@@ -7,7 +7,10 @@ import org.helmo.service.task.strategy.PostTask;
 import org.helmo.service.task.strategy.Task;
 import org.helmo.thread.ContainerRunnable;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class TaskService {
@@ -22,7 +25,7 @@ public class TaskService {
         this.serviceProvider = serviceProvider;
     }
 
-    public boolean addTask(String type, String username, List<String> args, String containerId){
+    public boolean addTask(String type, String username, List<String> args, String containerId) {
         if (serviceProvider.getContainerService().getContainer(containerId) == null) return false;
         Task task = switch (type) {
             case TASK_POST_TYPE -> new PostTask(serviceProvider, username, containerId, args);
@@ -35,12 +38,12 @@ public class TaskService {
     }
 
     public boolean addTask(String type, String username, List<String> args) {
-       return this.addTask(type, username, args, serviceProvider.getContainerService().getCurrentContainerId());
+        return this.addTask(type, username, args, this.getContainerIdWithLeastTasks());
     }
 
     public boolean executeTask(ContainerRunnable container) {
-        for (var task : tasks){
-            if (task.getContainerId().equals(container.getContainerId())){
+        for (var task : tasks) {
+            if (task.getContainerId().equals(container.getContainerId())) {
                 task.onExecute(container);
                 return true;
             }
@@ -49,6 +52,8 @@ public class TaskService {
     }
 
     public void onReceiveResult(ContainerRunnable container, boolean isSuccess, List<String> args) {
+        Task toRemove = null;
+
         for (Task task : tasks) {
             if (task.getContainerId().equals(container.getContainerId())) {
                 if (isSuccess) {
@@ -56,18 +61,43 @@ public class TaskService {
                 } else {
                     task.onError();
                 }
-                tasks.remove(task);
-                return;
+                toRemove = task;
+                break;
             }
+        }
+
+        if (toRemove != null) {
+            tasks.remove(toRemove);
         }
     }
 
 
-    public void onReceiveResult(ContainerRunnable container, boolean isSuccess){
+    public void onReceiveResult(ContainerRunnable container, boolean isSuccess) {
         onReceiveResult(container, isSuccess, List.of());
     }
 
 
+    public String getContainerIdWithLeastTasks() {
+        var containerIds = serviceProvider.getContainerService().getAllContainerIds();
+        if (containerIds.isEmpty()) return null;
+
+        Map<String, Integer> taskCountMap = new HashMap<>();
+        for (Task task : tasks) {
+            String id = task.getContainerId();
+            taskCountMap.put(id, taskCountMap.getOrDefault(id, 0) + 1);
+        }
+
+        String bestId = null;
+        int min = Integer.MAX_VALUE;
+        for (String id : containerIds) {
+            int count = taskCountMap.getOrDefault(id, 0);
+            if (count < min) {
+                min = count;
+                bestId = id;
+            }
+        }
+        return bestId;
+    }
 
 
 }

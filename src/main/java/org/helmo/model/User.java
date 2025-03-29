@@ -20,11 +20,22 @@ public class User {
         this.aesKey = aesKey;
     }
 
-    public String getLogin() { return login; }
-    public String getHashpass() { return hashpass; }
-    public String getAesKey() { return aesKey; }
-    public List<UserFile> getFiles() { return files; }
-    public void setFiles(List<UserFile> files) { this.files = files; }
+    public String getLogin() {
+        return login;
+    }
+
+    public String getHashpass() {
+        return hashpass;
+    }
+
+    public String getAesKey() {
+        return aesKey;
+    }
+
+    public List<UserFile> getFiles() {
+        return files;
+    }
+
     public void addFile(String fileName, String containerId, long octet) {
         files.add(new UserFile(fileName, containerId, octet));
     }
@@ -33,9 +44,21 @@ public class User {
         return files.stream().filter(f -> f.getFileName().equals(fileName)).findFirst();
     }
 
-    public void deleteFileByName(String fileName){
-        for (int i = 0; i < files.size(); i++){
-            if (files.get(i).getFileName().equals(fileName)){
+    public String getAvailableFileName(String desiredName) {
+        int counter = 1;
+        String candidateName = desiredName;
+
+        while (getFilebyName(candidateName).isPresent()) {
+            candidateName = counter + "." + desiredName;
+            counter++;
+        }
+
+        return candidateName;
+    }
+
+    public void deleteFileByName(String fileName) {
+        for (int i = 0; i < files.size(); i++) {
+            if (files.get(i).getFileName().equals(fileName)) {
                 files.remove(i);
                 return;
             }

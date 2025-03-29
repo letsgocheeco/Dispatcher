@@ -35,7 +35,7 @@ public class GetTask extends Task {
         if (clientRunnable != null) {
             Logger.getAnonymousLogger().info("test2");
             var decryptFileService = fileService.getDecryptFileService();
-            if(decryptFileService.decryptProcess(inputStream, hashFileName, fileName, user.getAesKey(), hashOctet)){
+            if (decryptFileService.decryptProcess(inputStream, hashFileName, fileName, user.getAesKey(), hashOctet)) {
                 Logger.getAnonymousLogger().info("test3");
                 clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_OK, Map.of(
                         "nomfichier", fileName,
@@ -44,11 +44,10 @@ public class GetTask extends Task {
                 fileService.deleteFile(hashFileName);
                 fileService.deleteFile(fileName);
                 Logger.getAnonymousLogger().info("test5");
-            }else {
+            } else {
                 clientRunnable.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
             }
         }
-        fileService.deleteFile(hashFileName);
     }
 
     @Override

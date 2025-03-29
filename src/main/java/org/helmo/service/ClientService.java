@@ -1,7 +1,5 @@
 package org.helmo.service;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.helmo.protocol.Protocols;
 import org.helmo.thread.ClientRunnable;
 
@@ -32,13 +30,17 @@ public class ClientService {
         clients.remove(clientRunnable);
     }
 
-    public ClientRunnable getClient(String username){
-        for (var client : clients){
-            if (client.getUsername().equals(username)){
-                return client;
+    public ClientRunnable getClient(String username) {
+        synchronized (clients) {
+            for (var client : clients) {
+                if (client.getUsername() != null) {
+                    if (client.getUsername().equals(username)) {
+                        return client;
+                    }
+                }
             }
+            return null;
         }
-        return null;
     }
 
     public void setProtocols(Protocols protocols) {

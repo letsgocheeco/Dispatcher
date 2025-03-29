@@ -5,7 +5,7 @@ import org.helmo.thread.UdpListenerRunnable;
 
 import java.util.List;
 
-public class AliveProtocol extends UdpProtocol{
+public class AliveProtocol extends UdpProtocol {
     /**
      * Constructeur qui prend la regex pour identifier le protocole.
      *

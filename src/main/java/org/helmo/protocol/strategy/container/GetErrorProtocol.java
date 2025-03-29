@@ -5,7 +5,7 @@ import org.helmo.thread.ContainerRunnable;
 
 import java.util.List;
 
-public class GetErrorProtocol extends ContainerProtocol{
+public class GetErrorProtocol extends ContainerProtocol {
 
     /**
      * Constructeur qui prend la regex pour identifier le protocole.

@@ -22,6 +22,7 @@ public class ServiceProvider {
         this.clientService = clientService;
 
     }
+
     public Protocols getProtocols() {
         return protocols;
     }

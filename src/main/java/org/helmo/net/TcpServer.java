@@ -17,7 +17,7 @@ public class TcpServer {
 
     private final int port;
     private final ClientService clientService;
-    private boolean running = true;
+    private final boolean running = true;
 
     public TcpServer(int port, ClientService clientService) {
         this.port = port;

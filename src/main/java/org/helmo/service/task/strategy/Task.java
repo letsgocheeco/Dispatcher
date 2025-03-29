@@ -12,7 +12,7 @@ public abstract class Task {
     protected final String containerId;
     protected final List<String> args;
 
-    public Task(ServiceProvider serviceProvider, String username, String containerId, List<String> args){
+    public Task(ServiceProvider serviceProvider, String username, String containerId, List<String> args) {
         this.serviceProvider = serviceProvider;
         this.username = username;
         this.containerId = containerId;
@@ -24,7 +24,9 @@ public abstract class Task {
     }
 
     public abstract void onExecute(ContainerRunnable containerRunnable);
+
     public abstract void onSuccess(ContainerRunnable containerRunnable, List<String> args);
+
     public abstract void onError();
 
 }

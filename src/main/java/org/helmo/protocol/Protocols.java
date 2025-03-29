@@ -33,7 +33,6 @@ public class Protocols {
     private static final String ER_INFO_FICHIER = ER_HASH_NOMFICHIER + ER_ESP + ER_TAILLE + ER_ESP + ER_HASH_CONTENUFICHIER; // info_fichier
 
     // Message vers le client
-    public static final String MSG_EMPTY = "";
     public static final String MSG_LOGIN_OK = "LOGIN_OK";
     public static final String MSG_LOGIN_ERROR = "LOGIN_ERROR";
     public static final String MSG_INVENTORY = "INVENTORY";
@@ -78,7 +77,7 @@ public class Protocols {
         return template;
     }
 
-    public boolean executeProtocol(ClientRunnable sender, String line){
+    public boolean executeProtocol(ClientRunnable sender, String line) {
         for (var protocol : protocols) {
             if (protocol instanceof ClientProtocol clientProtocol && protocol.matches(line)) {
                 clientProtocol.execute(sender, line);
@@ -88,7 +87,7 @@ public class Protocols {
         return false;
     }
 
-    public boolean executeProtocol(ContainerRunnable sender, String line){
+    public boolean executeProtocol(ContainerRunnable sender, String line) {
         for (var protocol : protocols) {
             if (protocol instanceof ContainerProtocol containerProtocol && protocol.matches(line)) {
                 containerProtocol.execute(sender, line);
@@ -98,7 +97,7 @@ public class Protocols {
         return false;
     }
 
-    public boolean executeProtocol(UdpListenerRunnable sender, String line){
+    public boolean executeProtocol(UdpListenerRunnable sender, String line) {
         for (var protocol : protocols) {
             if (protocol instanceof UdpProtocol udpProtocol && protocol.matches(line)) {
                 udpProtocol.execute(sender, line);

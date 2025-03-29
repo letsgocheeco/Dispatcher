@@ -3,11 +3,11 @@ package org.helmo.protocol.strategy;
 import org.helmo.service.ServiceProvider;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.List;
 
-public abstract class BaseProtocol <T>{
+public abstract class BaseProtocol<T> {
     protected final ServiceProvider serviceProvider;
     private final Pattern pattern;
 

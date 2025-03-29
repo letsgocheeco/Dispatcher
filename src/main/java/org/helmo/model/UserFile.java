@@ -16,8 +16,15 @@ public class UserFile {
     }
 
     // Getters et Setters
-    public String getFileName() { return fileName; }
+    public String getFileName() {
+        return fileName;
+    }
 
-    public String getContainerId() { return containerId; }
-    public long getOctet() { return octet; }
+    public String getContainerId() {
+        return containerId;
+    }
+
+    public long getOctet() {
+        return octet;
+    }
 }

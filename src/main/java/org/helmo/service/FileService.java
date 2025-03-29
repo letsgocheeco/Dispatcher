@@ -3,12 +3,15 @@ package org.helmo.service;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.crypto.*;
+import javax.crypto.Cipher;
+import javax.crypto.CipherOutputStream;
+import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.*;
-import java.nio.charset.StandardCharsets;
-import java.security.*;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.List;
 
@@ -49,7 +52,7 @@ public class FileService {
             String contentHashFile = saveCryptFile(input, fileSize, hashedFileName, cipher, iv);
 
             return List.of(hashedFileName, contentHashFile);
-        } catch(Exception ex) {
+        } catch (Exception ex) {
             logger.error("Erreur d'enregistrement de fichier dans le repertoire temporaire", ex);
             return null;
         }
@@ -57,7 +60,7 @@ public class FileService {
 
     /**
      * Enregistre le fichier chiffré dans le repertoire temporaire
-     * */
+     */
     private String saveCryptFile(InputStream input, long fileSize, String hashedFileName, Cipher cipher, byte[] iv) throws Exception {
         long currentOffset = 0;
         MessageDigest digest = MessageDigest.getInstance("SHA3-384");
@@ -110,19 +113,20 @@ public class FileService {
         try {
             File f = new File(String.format("%s/%s", path, filename));
             long fileSize = f.length();
-            if(f.exists()) {
+            if (f.exists()) {
                 byte[] buffer = new byte[DEFAULT_BUFFER];
                 bisFile = new BufferedInputStream(new FileInputStream(f));
                 long currentOffset = 0;
-                while((currentOffset < fileSize) && (bytesReaded = bisFile.read(buffer)) > 0) {
-                    out.write(buffer, 0, bytesReaded); out.flush();
-                    currentOffset+= bytesReaded;
+                while ((currentOffset < fileSize) && (bytesReaded = bisFile.read(buffer)) > 0) {
+                    out.write(buffer, 0, bytesReaded);
+                    out.flush();
+                    currentOffset += bytesReaded;
                 }
                 bisFile.close();
                 return true;
             } else
                 return false;
-        } catch(IOException ex) {
+        } catch (IOException ex) {
             logger.error("Erreur d'envoi de fichier", ex);
             return false;
         }
@@ -130,6 +134,7 @@ public class FileService {
 
     /**
      * Retourne un objet SecretKey à partir de la clé AES du user
+     *
      * @param userAESKey Clé AES du client
      * @return Instance de l'objet SecretKey
      */
@@ -140,6 +145,7 @@ public class FileService {
 
     /**
      * Hash le nom du fichier au format SHA3-384 et retourne une chaîne hexadécimale (uniquement lettres et chiffres).
+     *
      * @param fileName : Nom du fichier
      * @return Hash SHA3-384 en hexadécimal
      */
@@ -158,6 +164,7 @@ public class FileService {
 
     /**
      * Supprime un fichier dans le répertoire spécifié.
+     *
      * @param fileName Nom du fichier à supprimer.
      * @return true si le fichier a été supprimé avec succès, false sinon.
      */
@@ -179,6 +186,7 @@ public class FileService {
 
     /**
      * Retourne la taille d'un fichier en octets.
+     *
      * @param fileName Nom du fichier.
      * @return Taille du fichier en octets, ou -1 si le fichier n'existe pas.
      */
@@ -192,7 +200,7 @@ public class FileService {
         }
     }
 
-    public DecryptFile getDecryptFileService(){
+    public DecryptFile getDecryptFileService() {
         return new DecryptFileImpl(this.path);
     }
 

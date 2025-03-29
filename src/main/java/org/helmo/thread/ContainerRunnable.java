@@ -61,6 +61,7 @@ public class ContainerRunnable implements Runnable {
 
             if (receivedMessage == null) {
                 logger.info("Erreur de la réponse du container {}", containerId);
+                this.end();
                 return;
             }
 

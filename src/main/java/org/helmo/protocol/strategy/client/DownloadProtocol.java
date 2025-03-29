@@ -9,7 +9,7 @@ import org.helmo.thread.ClientRunnable;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
-public class DownloadProtocol extends ClientProtocol{
+public class DownloadProtocol extends ClientProtocol {
     /**
      * Constructeur qui prend la regex pour identifier le protocole.
      *
@@ -25,7 +25,7 @@ public class DownloadProtocol extends ClientProtocol{
         if (!sender.isAuth()) return;
         var user = serviceProvider.getAuthService().getUser(sender.getUsername());
         var giveUserFile = user.getFilebyName(args.get(0));
-        if(giveUserFile.isEmpty()){
+        if (giveUserFile.isEmpty()) {
             sender.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
             return;
         }
@@ -39,7 +39,7 @@ public class DownloadProtocol extends ClientProtocol{
                             sender.getUsername(),
                             List.of(hashFileName, args.get(0)),
                             userFile.getContainerId()
-                    )){
+                    )) {
                 sender.sendProtocol(Protocols.MSG_DOWNLOAD_ERROR);
             }
         } catch (NoSuchAlgorithmException e) {

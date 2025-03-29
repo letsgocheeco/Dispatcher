@@ -36,7 +36,7 @@ public class ClientRunnable implements Runnable {
                 BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                 PrintWriter writer = new PrintWriter(clientSocket.getOutputStream(), true);
                 InputStream input = clientSocket.getInputStream();
-                OutputStream output = clientSocket.getOutputStream();
+                OutputStream output = clientSocket.getOutputStream()
         ) {
             printWriter = writer;
             inputStream = input;

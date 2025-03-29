@@ -18,11 +18,6 @@ public class PostTask extends Task {
 
     @Override
     public void onExecute(ContainerRunnable containerRunnable) {
-         /*
-         TODO
-                HASH_CONTENUFICHIER
-                GENERER UN CLE DE CHIFFREMENT   -----> C'est fait il est dans 'args.get(4)'
-         */
         containerRunnable.sendProtocol(Protocols.MSG_POST,
                 Map.of("infofichier",
                         args.get(0) + " " + args.get(1) + " " + args.get(4)

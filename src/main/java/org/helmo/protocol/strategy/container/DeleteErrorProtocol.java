@@ -5,7 +5,7 @@ import org.helmo.thread.ContainerRunnable;
 
 import java.util.List;
 
-public class DeleteErrorProtocol extends ContainerProtocol{
+public class DeleteErrorProtocol extends ContainerProtocol {
 
     /**
      * Constructeur qui prend la regex pour identifier le protocole.
@@ -19,6 +19,6 @@ public class DeleteErrorProtocol extends ContainerProtocol{
 
     @Override
     protected void handleExecute(ContainerRunnable sender, List<String> args) {
-         serviceProvider.getTaskService().onReceiveResult(sender, false);
+        serviceProvider.getTaskService().onReceiveResult(sender, false);
     }
 }

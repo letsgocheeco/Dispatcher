@@ -14,14 +14,13 @@ public class RegisterProtocol extends ClientProtocol {
 
     @Override
     protected void handleExecute(ClientRunnable sender, List<String> args) {
-        if (serviceProvider.getAuthService().register(args.get(0), args.get(1))){
+        if (serviceProvider.getAuthService().register(args.get(0), args.get(1))) {
             sender.setUsername(args.get(0));
             sender.sendProtocol(Protocols.MSG_LOGIN_OK);
         } else {
             sender.sendProtocol(Protocols.MSG_LOGIN_ERROR);
         }
     }
-
 
 
 }

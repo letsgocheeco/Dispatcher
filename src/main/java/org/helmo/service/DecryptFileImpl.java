@@ -3,16 +3,11 @@ package org.helmo.service;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
-import javax.crypto.CipherInputStream;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.security.MessageDigest;
 import java.util.Base64;
 
 public class DecryptFileImpl implements DecryptFile {
@@ -30,9 +25,9 @@ public class DecryptFileImpl implements DecryptFile {
 
     @Override
     public boolean decryptProcess(InputStream encryptedInput, String expectedHash, String originalName,
-                                              String userAESKey, long sizeFile) {
-        String pathHashFile = path +"/"+expectedHash;
-        String pathOrginalFile = path +"/"+originalName;
+                                  String userAESKey, long sizeFile) {
+        String pathHashFile = path + "/" + expectedHash;
+        String pathOrginalFile = path + "/" + originalName;
         try {
             // Sauvegarder le fichier chiffré reçu
             savefile(encryptedInput, expectedHash, sizeFile);
@@ -47,9 +42,9 @@ public class DecryptFileImpl implements DecryptFile {
         }
     }
 
-    public boolean decryptFile(File encryptedFile, String pathOrginalFile, String userAESKey){
-        try(OutputStream fileOutput = new FileOutputStream(pathOrginalFile);
-            InputStream fileInput = new FileInputStream(encryptedFile))  {
+    public boolean decryptFile(File encryptedFile, String pathOrginalFile, String userAESKey) {
+        try (OutputStream fileOutput = new FileOutputStream(pathOrginalFile);
+             InputStream fileInput = new FileInputStream(encryptedFile)) {
             SecretKey secretKey = decodeSecretKey(userAESKey);
             // Lire l'IV (les 12 premiers octets)
             byte[] iv = new byte[12];
@@ -81,7 +76,7 @@ public class DecryptFileImpl implements DecryptFile {
             bosFile = new BufferedOutputStream(new FileOutputStream(String.format("%s/%s", path, fileName)));
             long currentOffset = 0;
 
-            while((currentOffset < fileSize) && ((bytesReceived = input.read(buffer)) > 0)) {
+            while ((currentOffset < fileSize) && ((bytesReceived = input.read(buffer)) > 0)) {
                 bosFile.write(buffer, 0, bytesReceived);
                 currentOffset += bytesReceived;
             }
@@ -89,9 +84,14 @@ public class DecryptFileImpl implements DecryptFile {
             bosFile.close();
 
             return true;
-        } catch(Exception ex) {
+        } catch (Exception ex) {
             ex.printStackTrace();
-            if(bosFile != null) { try { bosFile.close(); } catch(Exception e) {} }
+            if (bosFile != null) {
+                try {
+                    bosFile.close();
+                } catch (Exception e) {
+                }
+            }
             return false;
         }
     }
