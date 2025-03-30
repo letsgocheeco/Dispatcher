@@ -1,4 +1,6 @@
 pages:
+  tags:
+    - XFCeUU7o
   script:
     - mkdir public
     - cp -r website/* public/
