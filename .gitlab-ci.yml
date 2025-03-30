@@ -1,6 +1,6 @@
 pages:
   tags:
-    - XFCeUU7o
+    - ue19  # Utilise le tag correct pour ton runner
   script:
     - mkdir public
     - cp -r website/* public/
