@@ -43,7 +43,7 @@ Pour démarrer l'application avec Gradle :
 
 ### 5. Copies des prompts IA envoyés et réponses fournies
 
-- William Jiang: https://dispatcher-9fecc2.users.helmo.be/william-jiang-ia-conv-export.html
+- William Jiang: https://dispatcher-9fecc2.users.helmo.be/william-jiang-ia-conv-export.html ([william-jiang-ia-conv-export.html](website/william-jiang-ia-conv-export.html))
 - Dave Foto Foto: TODO 
 
 ---
