@@ -46,11 +46,10 @@ public class ClientRunnable implements Runnable {
                 if (receivedMessage == null) {
                     this.end();
                 } else {
-                    logger.info("Message reçu du client {}: {}", username == null ? "anonyme" : username, receivedMessage);
-                    if (protocols.executeProtocol(this, receivedMessage)) {
-                        logger.info("Protocol executé");
+                    if (!protocols.executeProtocol(this, receivedMessage)) {
+                        logger.info("[Client {}] Protocol executé", username == null ? "anonyme" : username);
                     } else {
-                        logger.info("Protocol non trouvé");
+                        logger.info("[Client {}] Protocol non trouvé", username == null ? "anonyme" : username);
                     }
                 }
             }

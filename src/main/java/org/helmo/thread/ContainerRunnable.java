@@ -55,20 +55,18 @@ public class ContainerRunnable implements Runnable {
 
     private void executeTask(BufferedReader reader) throws IOException {
         if (serviceProvider.getTaskService().executeTask(this)) {
-            logger.info("Execution d'un tache par le container {}", containerId);
+            logger.info("[Container {}] Execution d'une tache par le container", containerId);
             String receivedMessage = reader.readLine();
-            logger.info("Reponse du container {} : {}", containerId, receivedMessage);
-
             if (receivedMessage == null) {
-                logger.info("Erreur de la réponse du container {}", containerId);
+                logger.info("[Container {}] Erreur de la réponse du container", containerId);
                 this.end();
                 return;
             }
 
             if (serviceProvider.getProtocols().executeProtocol(this, receivedMessage)) {
-                logger.info("Protocol du container executé");
+                logger.info("[Container {}] Protocol du container executé", containerId);
             } else {
-                logger.info("Protocol du container non trouvé");
+                logger.info("[Container {}] Protocol du container non trouvé", containerId);
             }
         }
     }

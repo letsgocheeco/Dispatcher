@@ -13,8 +13,6 @@ import org.helmo.thread.UdpListenerRunnable;
 public class Program {
 
     public static final String RESSOURCES_PATH = "src/main/resources/";
-    private static final Logger logger = LogManager.getLogger(Program.class);
-
 
     public static void main(String[] args) {
         ConfigService configService = new ConfigService();

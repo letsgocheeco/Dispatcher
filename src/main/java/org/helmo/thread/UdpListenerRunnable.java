@@ -42,11 +42,8 @@ public class UdpListenerRunnable implements Runnable {
                     socket.receive(packet);
                     String message = new String(packet.getData(), 0, packet.getLength());
                     senderIp = packet.getAddress().getHostAddress();
-                    //logger.info("Message reçu du multicast: {} (depuis: {})", message, senderIp);
                     if (protocols.executeProtocol(this, message)) {
-                        //logger.info("Protocole exécuté");
-                    } else {
-                        //logger.info("Protocole non trouvé");
+                        logger.info("[Multicast] Protocole exécuté");
                     }
                 } catch (IOException e) {
                     if (running) {

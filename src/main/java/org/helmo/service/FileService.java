@@ -35,18 +35,15 @@ public class FileService {
         try {
             //Hasher le nom du fichier en SHA3-384
             String hashedFileName = hashFileNameSHA3(fileName);
-            logger.info("********Nom de fichier hashé.**********");
 
             //Générer un IV aléatoire
             byte[] iv = new byte[12];
             SecureRandom random = new SecureRandom();
             random.nextBytes(iv);
-            logger.info("********IV aléatoire généré.**********");
 
             //Initialiser le chiffrement AES-GCM
             Cipher cipher = Cipher.getInstance(AES_TRANSFORMATION);
             cipher.init(Cipher.ENCRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH, iv));
-            logger.info("********Initialisation du chiffrement AES-GCM**********");
 
             //Lire et chiffrer le fichier
             String contentHashFile = saveCryptFile(input, fileSize, hashedFileName, cipher, iv);
@@ -171,17 +168,9 @@ public class FileService {
     public boolean deleteFile(String fileName) {
         File file = new File(path + "/" + fileName);
         if (file.exists()) {
-            if (file.delete()) {
-                logger.info("Fichier supprimé avec succès : " + fileName);
-                return true;
-            } else {
-                logger.error("Échec de la suppression du fichier : " + fileName);
-                return false;
-            }
-        } else {
-            logger.warn("Fichier introuvable : " + fileName);
-            return false;
+            return file.delete();
         }
+        return false;
     }
 
     /**
