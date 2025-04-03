@@ -1,0 +1,11 @@
+pages:
+  tags:
+    - ue19  # Utilise le tag correct pour ton runner
+  script:
+    - mkdir public
+    - cp -r website/* public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
