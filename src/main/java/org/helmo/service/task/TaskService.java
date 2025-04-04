@@ -25,7 +25,7 @@ public class TaskService {
         this.serviceProvider = serviceProvider;
     }
 
-    public boolean addTask(String type, String username, List<String> args, String containerId) {
+    public synchronized boolean addTask(String type, String username, List<String> args, String containerId) {
         if (serviceProvider.getContainerService().getContainer(containerId) == null) return false;
         Task task = switch (type) {
             case TASK_POST_TYPE -> new PostTask(serviceProvider, username, containerId, args);
@@ -86,7 +86,6 @@ public class TaskService {
             String id = task.getContainerId();
             taskCountMap.put(id, taskCountMap.getOrDefault(id, 0) + 1);
         }
-
         String bestId = null;
         int min = Integer.MAX_VALUE;
         for (String id : containerIds) {
